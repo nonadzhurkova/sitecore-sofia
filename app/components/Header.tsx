@@ -119,7 +119,7 @@ export default function Header({ hasUpcoming }: { hasUpcoming: boolean }) {
         Skip to content
       </a>
       <header
-        className={`sticky top-0 z-50 border-b backdrop-blur-[14px] backdrop-saturate-150 transition-colors duration-200 ${
+        className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-[14px] backdrop-saturate-150 transition-colors duration-200 ${
           scrolled ? "border-line bg-white/95" : "border-transparent bg-white/85"
         }`}
       >
@@ -161,6 +161,8 @@ export default function Header({ hasUpcoming }: { hasUpcoming: boolean }) {
           </button>
         </div>
       </header>
+      {/* The header is fixed, so reserve its height in the page flow. */}
+      <div aria-hidden="true" className="h-16" />
 
       {menuOpen && (
         <div
