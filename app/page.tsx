@@ -1,5 +1,4 @@
 import About from "./components/about-box";
-import CookieConsentBanner from "./components/CookieConsentBanner";
 import EventCardList from "./components/EventCardList";
 import EventHero from "./components/event-hero";
 import Hero from "./components/Hero";
@@ -51,7 +50,6 @@ export default function Home() {
         events={eventCards}
         showViewAll={true}
       />
-      <CookieConsentBanner />
     </div>
   );
 }
