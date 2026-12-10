@@ -69,14 +69,7 @@ function Empty() {
       />
       <div className="grid items-center gap-12 px-8 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:px-16 lg:py-20">
         <div>
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 font-mono text-xs font-medium uppercase tracking-wider text-white/90 backdrop-blur">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-flow-orange opacity-70 motion-reduce:animate-none" />
-              <span className="relative inline-flex size-2 rounded-full bg-flow-orange" />
-            </span>
-            In planning
-          </span>
-          <h2 className="mt-6 text-[clamp(34px,4.6vw,56px)] leading-[1.05] text-white">
+          <h2 className="text-[clamp(34px,4.6vw,56px)] leading-[1.05] text-white">
             {plan ? (
               <>
                 Our next meetup is planned for{" "}
