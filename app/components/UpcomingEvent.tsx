@@ -85,6 +85,10 @@ function Empty() {
             Date and agenda are coming. Follow our LinkedIn group to hear first, and catch up on
             previous meetups in the meantime.
           </p>
+          <p className="mt-4 max-w-md text-lg text-white/75">
+            We&apos;re always open to speakers: just let us know your theme and whether you can come
+            in person.
+          </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <a
               href={LINKEDIN_GROUP_URL}
