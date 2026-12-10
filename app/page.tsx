@@ -2,7 +2,8 @@ import About from "./components/about-box";
 import CookieConsentBanner from "./components/CookieConsentBanner";
 import EventCardList from "./components/EventCardList";
 import EventHero from "./components/event-hero";
-import Hero from "./components/hero";
+import Hero from "./components/Hero";
+import { getUpcomingEvent } from "./utils/events";
 import StatsStrip from "./components/StatsStrip";
 import { events } from "./data/events";
 
@@ -17,11 +18,7 @@ export default function Home() {
   }));
   return (
     <div className="overflow-x-hidden">
-      <Hero
-        title="Welcome to Sitecore Sofia User Group"
-        subtitle="Sofia's Sitecore community — real people, real code, real talk."
-        backgroundImage="/sofia.jpg"
-      />
+      <Hero hasUpcoming={getUpcomingEvent() !== null} />
       <About />
 
       <StatsStrip />

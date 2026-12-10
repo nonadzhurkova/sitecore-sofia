@@ -71,3 +71,33 @@ body {
 .animate-kenburns {
   animation: kenburns 20s ease-in-out infinite alternate;
 }
+
+/* Flow-lines palette (canvas needs concrete colours, read via getComputedStyle) */
+@theme inline {
+  --color-flow-orange: #e8792f;
+  --color-flow-violet: #7a63d6;
+}
+
+/* Hero background wash: soft gradients, no image files */
+.hero-wash {
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgb(228 35 37 / 0.1), transparent 60%),
+    radial-gradient(700px 500px at 60% 10%, rgb(91 75 183 / 0.1), transparent 60%),
+    radial-gradient(600px 400px at 0% 0%, rgb(180 68 14 / 0.06), transparent 60%),
+    linear-gradient(180deg, #fff, var(--color-tint));
+}
+
+/* Fade the flow lines out toward the left and bottom so text stays readable */
+.flow-mask-hero {
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 30%, transparent 78%),
+    linear-gradient(to top, transparent 0, #000 40%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, #000 0%, #000 30%, transparent 78%),
+    linear-gradient(to top, transparent 0, #000 40%);
+  mask-composite: intersect;
+}
+
+.flow-mask-quiet {
+  -webkit-mask-image: linear-gradient(to left, #000, transparent 55%);
+  mask-image: linear-gradient(to left, #000, transparent 55%);
+}
