@@ -84,40 +84,18 @@ export default function FlowLines({
       const n = W < 640 ? Math.min(lineCount, 20) : lineCount;
       const dir = origin === "right" ? -1 : 1;
       const x0 = origin === "right" ? W + 40 : -40;
-      const steps = 40;
-      const len = W * 0.95;
+      const steps = 60;
+      const len = W * 1.05;
       const cy0 = H * (W < 640 ? 0.5 : 0.55);
+      const bundle = H * 0.5; // vertical size of the bundle
 
-      // Centre path of the ribbon and its unit normals.
-      const px: number[] = [];
-      const py: number[] = [];
-      for (let j = 0; j <= steps; j++) {
-        const u = j / steps;
-        px.push(x0 + dir * u * len);
-        py.push(cy0 - H * 0.4 * Math.pow(u, 1.15) + Math.sin(u * 2.4 + t * 0.5) * H * 0.05);
-      }
-      const nx: number[] = [];
-      const ny: number[] = [];
-      const wd: number[] = [];
-      const wmax = H * 0.6;
-      for (let j = 0; j <= steps; j++) {
-        const a = Math.max(0, j - 1);
-        const b = Math.min(steps, j + 1);
-        const dx = px[b] - px[a];
-        const dy = py[b] - py[a];
-        const m = Math.hypot(dx, dy) || 1;
-        nx.push(-dy / m);
-        ny.push(dx / m);
-        // Ribbon width oscillates through zero: that is the twist, lines pinch and cross.
-        wd.push(wmax * Math.cos((j / steps) * 5.6 + t * 0.6 + 0.5));
-      }
-
+      // A bundle of smooth waves. Each line has its own phase, so the lines drift
+      // together and apart like silk without crossing into a lattice.
       ctx.lineWidth = dpr > 1 ? 1.3 : 1;
       for (let i = 0; i < n; i++) {
         const k = i / (n - 1 || 1);
         const s = seeds[i];
-        const off = (k - 0.5) * 2 * (0.88 + 0.12 * s.c);
-        const last = Math.floor(steps * (0.72 + 0.28 * s.a)); // staggered line ends
+        const last = Math.floor(steps * (0.8 + 0.2 * s.a)); // staggered line ends
         const grad = ctx.createLinearGradient(x0, 0, x0 + dir * len, 0);
         grad.addColorStop(0, palette[0]);
         grad.addColorStop(0.45, palette[1]);
@@ -126,8 +104,15 @@ export default function FlowLines({
         ctx.globalAlpha = Math.min(1, intensity * (0.3 + 0.35 * (0.5 + 0.5 * s.b)));
         ctx.beginPath();
         for (let j = 0; j <= last; j++) {
-          const x = px[j] + nx[j] * wd[j] * off;
-          const y = py[j] + ny[j] * wd[j] * off;
+          const u = j / steps;
+          const x = x0 + dir * u * len;
+          // slow rise toward the far end, breathing bundle width, travelling wave
+          const axis = cy0 - H * 0.3 * u;
+          const spread = (k - 0.5) * bundle * (0.45 + 0.55 * Math.sin(u * 3 + t * 0.5 + 1));
+          const wave =
+            H * 0.07 * Math.sin(u * 9 + t + k * 1.6) +
+            H * 0.035 * Math.sin(u * 17 - t * 0.7 + k * 2.4);
+          const y = axis + spread + wave;
           if (j) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
