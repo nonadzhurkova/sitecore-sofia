@@ -82,41 +82,61 @@ export default function FlowLines({
       if (!ctx || !W || !H) return;
       ctx.clearRect(0, 0, W, H);
       const n = W < 640 ? Math.min(lineCount, 20) : lineCount;
-      const dir = origin === "right" ? -1 : 1;
-      const x0 = origin === "right" ? W + 40 : -40;
-      const steps = 90;
-      const len = W * 1.05;
-      const cy0 = H * (W < 640 ? 0.5 : 0.55);
+      const flip = origin === "left";
+      const steps = 70;
 
-      // All lines follow one sine path whose amplitude and phase change along x.
-      // Their small offsets are near zero at the origin edge (lines bunch and twist
-      // into a ribbon) and grow toward the far side (lines spread out).
-      ctx.lineWidth = dpr > 1 ? 1.3 : 1;
+      // Axis: one long quadratic curve from the top corner, down through the middle,
+      // to the bottom edge. Control points are fractions of the canvas.
+      const ax = W * 1.02;
+      const ay = -0.15 * H;
+      const qx = W * 0.62;
+      const qy = 0.35 * H;
+      const bx = W * 0.28;
+      const by = 1.15 * H;
+      const px: number[] = [];
+      const py: number[] = [];
+      const nx: number[] = [];
+      const ny: number[] = [];
+      for (let j = 0; j <= steps; j++) {
+        const u = j / steps;
+        const m = 1 - u;
+        px.push(m * m * ax + 2 * m * u * qx + u * u * bx);
+        py.push(m * m * ay + 2 * m * u * qy + u * u * by);
+        const dx = 2 * m * (qx - ax) + 2 * u * (bx - qx);
+        const dy = 2 * m * (qy - ay) + 2 * u * (by - qy);
+        const len = Math.hypot(dx, dy) || 1;
+        nx.push(-dy / len);
+        ny.push(dx / len);
+      }
+
+      // Twisted ribbon: each line's offset from the axis is proportional to its
+      // distance from a "node". Lines converge to a single pinch there and cross over,
+      // then fan out again on the other side. The node drifts slowly.
+      const wmax = H * 1.0;
+      const node = 0.64 + 0.08 * Math.sin(t * 0.5);
+      ctx.lineWidth = 1;
       for (let i = 0; i < n; i++) {
         const k = i / (n - 1 || 1);
         const s = seeds[i];
+        const first = Math.floor(steps * 0.08 * s.c);
         const last = Math.floor(steps * (0.85 + 0.15 * s.a)); // staggered line ends
-        const grad = ctx.createLinearGradient(x0, 0, x0 + dir * len, 0);
+        const grad = ctx.createLinearGradient(flip ? 0 : W, 0, flip ? W : W * 0.2, 0);
         grad.addColorStop(0, palette[0]);
-        grad.addColorStop(0.45, palette[1]);
+        grad.addColorStop(0.5, palette[1]);
         grad.addColorStop(1, palette[2]);
         ctx.strokeStyle = grad;
-        ctx.globalAlpha = Math.min(1, intensity * (0.3 + 0.35 * (0.5 + 0.5 * s.b)));
+        ctx.globalAlpha = Math.min(1, intensity * (0.4 + 0.4 * s.b));
         ctx.beginPath();
-        for (let j = 0; j <= last; j++) {
-          const u = j / steps; // 0 at the origin edge, 1 at the far side
-          const x = x0 + dir * u * len;
-          const amp = H * (0.1 + 0.16 * u);
-          const phase = u * 5.5 + t + 0.6 * Math.sin(u * 2.3 - t * 0.4);
-          const gap = H * (0.03 + 0.9 * Math.pow(u, 1.1));
-          const twist = 0.6 + 0.4 * Math.cos(phase * 0.5);
-          const y =
-            cy0 -
-            H * 0.12 * u +
-            amp * Math.sin(phase + k * u * 1.2) +
-            (k - 0.5) * gap * twist;
-          if (j) ctx.lineTo(x, y);
-          else ctx.moveTo(x, y);
+        for (let j = first; j <= last; j++) {
+          const u = j / steps;
+          const off =
+            (k - 0.5) * wmax * (u - node) * 2 * (1 + 0.12 * Math.sin(u * 4 + t * 0.7)) +
+            Math.sin(u * 5 + t * 0.8 + k * 1.4) * H * 0.015;
+          const x = px[j] + nx[j] * off;
+          const y = py[j] + ny[j] * off;
+          const X = flip ? W - x : x;
+          if (j === first) ctx.moveTo(X, y);
+          else ctx.lineTo(X, y);
         }
         ctx.stroke();
       }
