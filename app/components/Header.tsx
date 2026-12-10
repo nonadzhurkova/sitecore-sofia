@@ -120,7 +120,7 @@ export default function Header({ hasUpcoming }: { hasUpcoming: boolean }) {
       </a>
       <header
         className={`sticky top-0 z-50 border-b backdrop-blur-[14px] backdrop-saturate-150 transition-colors duration-200 ${
-          scrolled ? "border-line bg-white/90" : "border-transparent bg-white/80"
+          scrolled ? "border-line bg-white/95" : "border-transparent bg-white/85"
         }`}
       >
         <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-5 px-6">

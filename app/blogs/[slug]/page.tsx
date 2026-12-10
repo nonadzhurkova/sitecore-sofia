@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { members } from "@/app/data/community";
+import { ArrowLeft } from "lucide-react";
+import { AuthorAvatar } from "@/app/components/BlogCard";
 import { getAllBlogPosts, getBlogPost } from "@/app/utils/blogs";
 import CodeBlock from "@/app/components/CodeBlock";
 
@@ -60,58 +61,65 @@ export default async function BlogPostPage({ params }: Props) {
     notFound();
   }
 
-  const authorInfo = members.find((m) => m.name === post.author);
-
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
-      <Link href="/blogs" className="inline-flex items-center text-zinc-600 hover:text-[#E42325] mb-8">
-        ← Back to Blog
-      </Link>
-
-      {post.coverImage && (
-        <div className="relative h-[40vh] rounded-xl overflow-hidden mb-8">
-          <Image src={post.coverImage} alt={post.title} fill className="object-cover" />
-        </div>
-      )}
-
-      <h1 className="text-4xl font-bold text-zinc-900 mb-4">{post.title}</h1>
-
-      <div className="flex items-center gap-3 mb-8 pb-8 border-b border-zinc-100">
-        {authorInfo?.headshot ? (
-          <div className="w-10 h-10 rounded-full overflow-hidden relative flex-shrink-0">
-            <Image src={authorInfo.headshot} alt={post.author} fill className="object-cover" />
+    <article>
+      <header className="phead relative overflow-hidden border-b border-line">
+        <div className="mx-auto max-w-3xl px-6 pb-12 pt-16">
+          <nav aria-label="Breadcrumb" className="font-mono text-[13px] font-medium text-muted">
+            <ol className="flex flex-wrap gap-x-2">
+              <li className="flex gap-2">
+                <Link href="/" className="hover:text-ink">Home</Link>
+                <span aria-hidden="true">/</span>
+              </li>
+              <li className="flex gap-2">
+                <Link href="/blogs" className="hover:text-ink">Blog</Link>
+                <span aria-hidden="true">/</span>
+              </li>
+              <li aria-current="page">Post</li>
+            </ol>
+          </nav>
+          <h1 className="mt-4 text-[clamp(34px,4.6vw,52px)] text-balance">{post.title}</h1>
+          <div className="mt-6 flex items-center gap-3">
+            <AuthorAvatar name={post.author} size={40} />
+            <div>
+              <p className="text-[15px] font-medium text-ink">{post.author}</p>
+              <p className="font-mono text-[13px] text-muted">
+                {post.date} · {post.readTimeMinutes} min read
+              </p>
+            </div>
           </div>
-        ) : (
-          <div className="w-10 h-10 rounded-full bg-[#E42325] text-white text-sm font-bold flex items-center justify-center flex-shrink-0">
-            {authorInfo?.initials ?? post.author.slice(0, 2).toUpperCase()}
+          {post.tags.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-1.5">
+              {post.tags.map((tag) => (
+                <li key={tag} className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-3xl px-6 py-12">
+        {post.coverImage && (
+          <div className="relative mb-10 aspect-[16/9] overflow-hidden rounded-panel shadow-2">
+            <Image src={post.coverImage} alt="" fill priority sizes="768px" className="object-cover" />
           </div>
         )}
-        <div>
-          <p className="text-zinc-900 font-medium text-sm">{post.author}</p>
-          <p className="text-zinc-500 text-sm">
-            {post.date} · {post.readTimeMinutes} min read
-          </p>
-        </div>
-      </div>
 
-      {post.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mb-8">
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="bg-amber-50 text-amber-700 border border-amber-200 text-xs px-2 py-0.5 rounded-full"
-            >
-              {tag}
-            </span>
-          ))}
+        <div className="prose prose-lg max-w-none prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-ink prose-p:text-slate prose-li:text-slate prose-strong:text-ink prose-a:text-brand-dark prose-a:underline-offset-4 prose-code:text-ink prose-pre:rounded-card prose-pre:bg-ink prose-img:rounded-card">
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ pre: CodeBlock }}>
+            {post.content}
+          </ReactMarkdown>
         </div>
-      )}
 
-      <div className="prose prose-zinc max-w-none prose-a:text-[#E42325] prose-headings:text-zinc-900">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ pre: CodeBlock }}>
-          {post.content}
-        </ReactMarkdown>
+        <Link
+          href="/blogs"
+          className="mt-12 inline-flex items-center gap-1.5 text-[15px] font-medium text-ink hover:text-brand-dark"
+        >
+          <ArrowLeft size={16} aria-hidden="true" /> Back to all posts
+        </Link>
       </div>
-    </div>
+    </article>
   );
 }

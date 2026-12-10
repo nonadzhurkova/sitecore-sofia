@@ -41,7 +41,7 @@ export default function CodeBlock({ node, children, ...rest }: CodeBlockProps) {
         type="button"
         onClick={handleCopy}
         aria-label="Copy code to clipboard"
-        className="absolute top-2 right-2 text-xs font-medium px-2 py-1 rounded-md bg-zinc-700/80 text-zinc-100 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-zinc-600"
+        className="absolute top-2 right-2 text-xs font-medium px-2 py-1 rounded-md bg-white/15 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-white/25"
       >
         {copied ? "Copied!" : "Copy"}
       </button>

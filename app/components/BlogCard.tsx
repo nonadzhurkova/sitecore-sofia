@@ -13,6 +13,28 @@ export interface BlogCardProps {
   readTimeMinutes: number;
 }
 
+export function AuthorAvatar({ name, size = 32 }: { name: string; size?: number }) {
+  const info = members.find((m) => m.name === name);
+  return info?.headshot ? (
+    <Image
+      src={info.headshot}
+      alt=""
+      width={size}
+      height={size}
+      className="rounded-full object-cover"
+      style={{ width: size, height: size }}
+    />
+  ) : (
+    <span
+      aria-hidden="true"
+      className="grid place-items-center rounded-full bg-tint font-mono text-xs font-medium text-ink"
+      style={{ width: size, height: size }}
+    >
+      {info?.initials ?? name.slice(0, 2).toUpperCase()}
+    </span>
+  );
+}
+
 export default function BlogCard({
   slug,
   title,
@@ -23,58 +45,58 @@ export default function BlogCard({
   coverImage,
   readTimeMinutes,
 }: BlogCardProps) {
-  const authorInfo = members.find((m) => m.name === author);
-
   return (
-    <Link href={`/blogs/${slug}`} className="group block h-full">
-      <div className="bg-white rounded-lg shadow-lg overflow-hidden transition-all duration-300 group-hover:-translate-y-1 border-t-2 border-transparent group-hover:border-[#E42325] h-full flex flex-col">
-        <div className="relative h-48 flex-shrink-0">
-          {coverImage ? (
-            <Image src={coverImage} alt={title} fill className="object-cover" />
-          ) : (
-            <div className="absolute inset-0 bg-zinc-800 flex items-center justify-center">
-              <span className="text-[#E42325] font-bold text-lg">Sitecore Sofia UG</span>
-            </div>
-          )}
-        </div>
-        <div className="p-6 flex flex-col flex-grow">
-          <h2 className="text-xl font-semibold text-zinc-900 mb-2 group-hover:text-[#E42325] transition-colors">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-panel border border-line bg-white shadow-1 transition-[transform,box-shadow] duration-300 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-4 focus-within:outline-violet hover:-translate-y-1 hover:shadow-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+      <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-navy">
+        {coverImage ? (
+          <Image
+            src={coverImage}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgb(255_255_255/0.2),transparent_45%),radial-gradient(circle_at_85%_75%,rgb(228_35_37/0.45),transparent_50%)]"
+          />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <h2 className="text-xl">
+          <Link
+            href={`/blogs/${slug}`}
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+          >
             {title}
-          </h2>
-          <p className="text-zinc-600 text-sm line-clamp-3 flex-grow">{excerpt}</p>
+          </Link>
+        </h2>
+        <p className="mt-2 line-clamp-3 flex-1 text-[15px] text-slate">{excerpt}</p>
 
-          {tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-4">
-              {tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="bg-amber-50 text-amber-700 border border-amber-200 text-xs px-2 py-0.5 rounded-full"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
+        {tags.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-1.5">
+            {tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full border border-line bg-tint px-3 py-1.5 text-xs font-medium text-ink"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
 
-          <div className="flex items-center justify-between mt-4 pt-4 border-t border-zinc-100">
-            <div className="flex items-center gap-2">
-              {authorInfo?.headshot ? (
-                <div className="w-8 h-8 rounded-full overflow-hidden relative flex-shrink-0">
-                  <Image src={authorInfo.headshot} alt={author} fill className="object-cover" />
-                </div>
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-[#E42325] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
-                  {authorInfo?.initials ?? author.slice(0, 2).toUpperCase()}
-                </div>
-              )}
-              <span className="text-sm text-zinc-700">{author}</span>
-            </div>
-            <span className="text-xs text-zinc-400 whitespace-nowrap">
-              {date} · {readTimeMinutes} min read
-            </span>
-          </div>
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+          <span className="flex items-center gap-2 text-sm text-ink">
+            <AuthorAvatar name={author} />
+            {author}
+          </span>
+          <span className="whitespace-nowrap font-mono text-xs text-muted">
+            {date} · {readTimeMinutes} min
+          </span>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }
