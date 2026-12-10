@@ -47,18 +47,20 @@ body {
   line-height: 1.6;
 }
 
-h1,
-h2 {
-  color: var(--color-ink);
-  font-weight: 450;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-}
+@layer base {
+  h1,
+  h2 {
+    color: var(--color-ink);
+    font-weight: 450;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
 
-:focus-visible {
-  outline: 3px solid var(--color-violet);
-  outline-offset: 3px;
-  border-radius: 6px;
+  :focus-visible {
+    outline: 3px solid var(--color-violet);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
 }
 
 @keyframes kenburns {
