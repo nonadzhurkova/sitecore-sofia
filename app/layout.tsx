@@ -1,56 +1,94 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import Script from "next/script";
+import type { Metadata, Viewport } from "next";
+import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Header from "./components/header";
-import Footer from "./components/footer";
+import Header from "./components/Header";
+import { getUpcomingEvent } from "./utils/events";
+import Footer from "./components/Footer";
+import ConsentManager from "./components/ConsentManager";
+import JsonLd from "./components/JsonLd";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_PROFILES } from "./data/site-config";
 import { Analytics } from "@vercel/analytics/next"
-
-const GTM_ID = "GTM-T5QVDQB8";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin", "cyrillic"],
 });
+
+/**
+ * Pages stay statically generated, but Vercel re-generates them at most once an hour.
+ * That keeps the date-based "upcoming vs past" logic correct without a redeploy.
+ */
+export const revalidate = 3600;
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
-  title: "Sitecore Sofia User Group",
-  description: "Join our community of Sitecore developers, architects, and enthusiasts in Sofia, Bulgaria.",
-  metadataBase: new URL('https://sitecore-sofia.vercel.app'),
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Sitecore Sofia User Group | Sitecore community meetups in Sofia, Bulgaria",
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: ["Sitecore", "Sitecore Sofia", "Sitecore user group", "Sitecore meetup", "Sofia", "Bulgaria", "SitecoreAI", "XM Cloud"],
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Sitecore Sofia User Group",
-    description: "Join our community of Sitecore developers, architects, and enthusiasts in Sofia, Bulgaria.",
-    url: 'https://sitecore-sofia.vercel.app',
-    siteName: 'Sitecore Sofia User Group',
-    images: [
-      {
-        url: '/sofia.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Sitecore Sofia User Group'
-      }
-    ],
-    locale: 'en_US',
-    type: 'website',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    images: [{ url: "/sofia.jpg", width: 1200, height: 511, alt: "Alexander Nevsky Cathedral in Sofia, Bulgaria" }],
+    locale: "en_US",
+    type: "website",
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Sitecore Sofia User Group',
-    description: 'Join our community of Sitecore developers, architects, and enthusiasts in Sofia, Bulgaria.',
-    images: ['/sofia.jpg'],
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: ["/sofia.jpg"],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
   verification: {
     google: "teqRgAWMHjlsdVgeqzIIDqXgcPjNMORgTt7OQLplvR0",
   },
+};
+
+const organizationLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo-sitecore-sofia.png`,
+      description: SITE_DESCRIPTION,
+      sameAs: SOCIAL_PROFILES,
+      areaServed: { "@type": "City", name: "Sofia" },
+      address: { "@type": "PostalAddress", addressLocality: "Sofia", addressCountry: "BG" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -59,31 +97,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <Script id="google-tag-manager" strategy="afterInteractive">
-        {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-        })(window,document,'script','dataLayer','${GTM_ID}');`}
-      </Script>
+    <html lang="en" data-scroll-behavior="smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${jetbrainsMono.variable} antialiased min-h-screen flex flex-col`}
       >
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-        </noscript>
-        <Header />
-        <main className="flex-grow">
+        <Header hasUpcoming={getUpcomingEvent() !== null} />
+        <main id="main" className="flex-grow">
           {children}
         </main>
         <Footer />
-        <Analytics/>
+        <ConsentManager />
+        <Analytics />
+        <JsonLd data={organizationLd} />
       </body>
     </html>
   );

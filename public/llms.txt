@@ -1,0 +1,20 @@
+# Sitecore Sofia User Group
+
+> Sitecore Sofia User Group is a community-driven meetup in Sofia, Bulgaria for Sitecore developers, architects, marketers, content authors and anyone starting out with Sitecore. Events are held in person in Sofia and online.
+
+Site: https://sitecore-sofia.vercel.app
+
+## Pages
+- [Home](https://sitecore-sofia.vercel.app/): what the group is, next event, and event stories
+- [Past events](https://sitecore-sofia.vercel.app/past-events): every meetup with recap, resources and photos
+- [Session materials](https://sitecore-sofia.vercel.app/materials): slides, recordings and resources from all sessions
+- [Blog](https://sitecore-sofia.vercel.app/blogs): write-ups and deep dives from community members
+- [Community](https://sitecore-sofia.vercel.app/community): the people behind the group
+
+## Community channels
+- [LinkedIn group](https://www.linkedin.com/groups/10117145/)
+- [Facebook group](https://www.facebook.com/groups/555972777367779/)
+- [YouTube](https://www.youtube.com/@SUGBulgaria)
+
+## Machine-readable
+- [Sitemap](https://sitecore-sofia.vercel.app/sitemap.xml)

@@ -1,5 +1,3 @@
-import { GalleryImage, getEventGalleryImages } from "../utils/gallery";
-
 export interface Resource {
   title: string;
   url: string;
@@ -16,6 +14,10 @@ export interface Event {
   description: string;
   coverImage: string;
   resources: Resource[];
+  /** Upcoming events only: short agenda bullets. */
+  agenda?: string[];
+  /** Upcoming events only: registration link; when missing, "coming soon" is shown. */
+  registrationUrl?: string;
 }
 
 export interface EventMap {
@@ -23,6 +25,22 @@ export interface EventMap {
 }
 
 export const events: EventMap = {
+  "november-2026-team-lunch": {
+    id: "6",
+    title: "Sitecore Team Lunch",
+    date: "November 12, 2026",
+    location: "Sofia",
+    thumbnail: "/events/november-2026-team-lunch/gallery/team-lunch-1.jpg",
+    shortDescription:
+      "Lunch outside the office zone is always the best recharge with this crew. We work hard, and when we do things as a team, we know how to have fun too.",
+    description: `Lunch outside the office zone is always the best recharge with this crew!
+
+We work hard, and when we do things as a team, we know how to have fun too.
+
+Thank you all — you know who you are, and you make this Sitecore team amazing!`,
+    coverImage: "/events/november-2026-team-lunch/gallery/team-lunch-1.jpg",
+    resources: [],
+  },
   "june-2026": {
     id: "5",
     title: "Claude for Developers: Best Practices",

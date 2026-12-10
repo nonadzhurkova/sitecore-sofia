@@ -22,7 +22,7 @@ export function getEventGalleryImages(eventSlug: string, eventTitle: string): Ga
         width: 1920,
         height: 1080
       }));
-  } catch (error) {
+  } catch {
     console.warn(`No gallery found for event: ${eventSlug}`);
     return [];
   }

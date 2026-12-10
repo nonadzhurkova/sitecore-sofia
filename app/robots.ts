@@ -1,13 +1,11 @@
 import { MetadataRoute } from "next";
 
-const BASE_URL = "https://sitecore-sofia.vercel.app";
+import { SITE_URL as BASE_URL } from "@/app/data/site-config";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
+    rules: { userAgent: "*", allow: "/" },
     sitemap: `${BASE_URL}/sitemap.xml`,
+    host: BASE_URL,
   };
 }

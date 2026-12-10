@@ -1,10 +1,13 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { Code2, ExternalLink, FileText, PlayCircle } from "lucide-react";
+import PageHeader from "../components/PageHeader";
 
 export const metadata: Metadata = {
-  title: "Session Materials — Sitecore Sofia User Group",
+  alternates: { canonical: "/materials" },
+  title: "Session Materials",
   description:
-    "Slides, recordings, and resources from all our meetups.",
+    "Slides, recordings and resources from every Sitecore Sofia User Group meetup, in one place.",
 };
 
 interface Session {
@@ -13,7 +16,6 @@ interface Session {
 }
 
 interface MaterialResource {
-  icon: string;
   label: string;
   href: string;
   comingSoon?: boolean;
@@ -39,7 +41,7 @@ const eventMaterials: EventMaterial[] = [
       { speaker: "Nona Dzhurkova", title: "Claude for Developers: Best Practices" },
     ],
     resources: [
-      { icon: "📑", label: "Event Presentation", href: "/events/june-2026/Claude Presentation.pptx" },
+      { label: "Event Presentation", href: "/events/june-2026/Claude Presentation.pptx" },
     ],
   },
   {
@@ -63,8 +65,8 @@ const eventMaterials: EventMaterial[] = [
       { speaker: "Stefan Zhuntovski (Americaneagle.com)", title: "CDP & Personalize" },
     ],
     resources: [
-      { icon: "🎥", label: "Event Recording", href: "https://www.youtube.com/watch?v=ppouRKKj92E" },
-      { icon: "📑", label: "Event Presentation", href: "/events/april-2026/SUGCON-2026%20FINAL.pptx" },
+      { label: "Event Recording", href: "https://www.youtube.com/watch?v=ppouRKKj92E" },
+      { label: "Event Presentation", href: "/events/april-2026/SUGCON-2026%20FINAL.pptx" },
     ],
   },
   {
@@ -89,84 +91,83 @@ const eventMaterials: EventMaterial[] = [
       { speaker: "Nona Dzhurkova & Yonko Borisov", title: "Live Build: This Website with Next.js & Vercel" },
     ],
     resources: [
-      { icon: "📑", label: "Event Presentation", href: "https://sitecore-sofia.vercel.app/events/june-2025-meetup/AE_SUGCON.pptx" },
-      { icon: "💻", label: "GitHub Repository", href: "https://github.com/nonadzhurkova/sitecore-sofia" },
-      { icon: "🎥", label: "SUGCON 2025 Playlist", href: "https://www.youtube.com/playlist?list=PLvwdDTmlDsRy5DRArU-nmWNlWED0vHuJS" },
+      { label: "Event Presentation", href: "https://sitecore-sofia.vercel.app/events/june-2025-meetup/AE_SUGCON.pptx" },
+      { label: "GitHub Repository", href: "https://github.com/nonadzhurkova/sitecore-sofia" },
+      { label: "SUGCON 2025 Playlist", href: "https://www.youtube.com/playlist?list=PLvwdDTmlDsRy5DRArU-nmWNlWED0vHuJS" },
     ],
   },
 ];
 
+function iconFor(label: string) {
+  const t = label.toLowerCase();
+  if (/recording|playlist|video/.test(t)) return PlayCircle;
+  if (/presentation|slides/.test(t)) return FileText;
+  if (/github|repo/.test(t)) return Code2;
+  return ExternalLink;
+}
+
 export default function MaterialsPage() {
   return (
-    <div>
-      {/* Page header */}
-      <section className="bg-zinc-900 py-16">
-        <div className="max-w-6xl mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold text-white mb-3">
-            Session Materials
-          </h1>
-          <p className="text-zinc-400 text-lg">
-            Slides, recordings, and resources from all our meetups
-          </p>
-        </div>
-      </section>
+    <>
+      <PageHeader
+        crumbs={[{ label: "Home", href: "/" }, { label: "Materials" }]}
+        title="Session Materials"
+        description="Slides, recordings, and resources from all our meetups."
+      />
 
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        {eventMaterials.map((event, i) => (
-          <div
-            key={event.link}
-            className={`py-8 ${i < eventMaterials.length - 1 ? "border-b border-zinc-100" : ""}`}
-          >
-            <Link
-              href={event.link}
-              className="text-xl font-bold text-[#E42325] hover:underline"
-            >
-              {event.title}
-            </Link>
-            <p className="text-zinc-500 text-sm mt-1">
-              {event.date} · {event.location}
-            </p>
-
-            {/* Sessions */}
-            <div className="mt-3 space-y-1">
-              {event.sessions.map((session) => (
-                <p key={session.title} className="text-zinc-600 text-sm">
-                  <span className="font-medium">{session.title}</span>
-                  {session.speaker && (
-                    <span className="text-zinc-400"> — {session.speaker}</span>
-                  )}
+      <section className="py-12">
+        <ul className="mx-auto max-w-[1280px] border-t border-line px-6">
+          {eventMaterials.map((event) => (
+            <li key={event.link} className="grid gap-5 border-b border-line py-9 md:grid-cols-[1fr_320px] md:gap-12">
+              <div>
+                <h2 className="text-xl">
+                  <Link href={event.link} className="hover:text-brand-dark">
+                    {event.title}
+                  </Link>
+                </h2>
+                <p className="mt-1.5 font-mono text-[13px] text-muted">
+                  {event.date} · {event.location}
                 </p>
-              ))}
-            </div>
-
-            {/* Resources */}
-            <div className="mt-4">
-              {event.noMaterials ? (
-                <p className="text-zinc-400 text-sm italic">
-                  No recordings or slides available for this event
-                </p>
-              ) : event.resources.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {event.resources.map((resource) => (
-                    <a
-                      key={resource.label}
-                      href={resource.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="border border-zinc-300 rounded-full px-4 py-1.5 text-sm flex items-center gap-2 hover:border-[#E42325] hover:text-[#E42325] transition-colors text-zinc-700"
-                    >
-                      <span>{resource.icon}</span>
-                      <span>{resource.label}</span>
-                    </a>
+                <ul className="mt-4 space-y-1.5 text-[15px] text-slate">
+                  {event.sessions.map((session) => (
+                    <li key={session.title}>
+                      <span className="font-medium text-ink">{session.title}</span>
+                      {session.speaker && <span className="text-muted"> — {session.speaker}</span>}
+                    </li>
                   ))}
-                </div>
-              ) : (
-                <p className="text-zinc-400 text-sm">Coming Soon</p>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+                </ul>
+              </div>
+              <div>
+                {event.noMaterials ? (
+                  <p className="text-[15px] text-muted">No recordings or slides available for this event.</p>
+                ) : event.resources.length > 0 ? (
+                  <ul className="flex flex-wrap gap-2">
+                    {event.resources.map((resource) => {
+                      const Icon = iconFor(resource.label);
+                      return (
+                        <li key={resource.label}>
+                          <a
+                            href={resource.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tint"
+                          >
+                            <Icon size={16} aria-hidden="true" className="text-brand-dark" />
+                            {resource.label}
+                            <span className="sr-only">(opens in a new tab)</span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="text-[15px] text-muted">Coming soon.</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

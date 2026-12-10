@@ -1,33 +1,91 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Design tokens (approved in design-preview). Components use these, not raw hex. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, Consolas, monospace;
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+  --color-brand: #e42325; /* Sitecore Sofia red, from the logo */
+  --color-brand-dark: #b81a1c;
+  --color-brand-tint: #fdecec;
+  --color-ink: #0a2540; /* headings */
+  --color-slate: #425466; /* body text */
+  --color-muted: #5b667a; /* secondary text; AA on white and on tint */
+  --color-line: #e3e8ee; /* hairlines */
+  --color-tint: #f6f9fc; /* alternating section background */
+  --color-navy: #0a2540;
+  --color-orange: #b4440e;
+  --color-violet: #5b4bb7;
+  --color-teal: #0b6b66;
 
-@keyframes kenburns {
-  0% { transform: scale(1); }
-  100% { transform: scale(1.1); }
-}
+  --radius-ctl: 8px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
 
-.animate-kenburns {
-  animation: kenburns 20s ease-in-out infinite alternate;
+  --shadow-1: 0 1px 2px rgb(10 37 64 / 0.06), 0 2px 6px rgb(10 37 64 / 0.04);
+  --shadow-2: 0 13px 27px -5px rgb(50 50 93 / 0.15), 0 8px 16px -8px rgb(0 0 0 / 0.12);
+  --shadow-3: 0 30px 60px -12px rgb(50 50 93 / 0.22), 0 18px 36px -18px rgb(0 0 0 / 0.18);
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 80px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: #fff;
+  color: var(--color-slate);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+@layer base {
+  h1,
+  h2 {
+    color: var(--color-ink);
+    font-weight: 450;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-violet);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* Flow-lines palette (canvas needs concrete colours, read via getComputedStyle) */
+@theme inline {
+  --color-flow-orange: #e8792f;
+  --color-flow-violet: #7a63d6;
+}
+
+/* Hero background wash: soft gradients, no image files */
+.hero-wash {
+  background:
+    radial-gradient(1000px 560px at 88% -10%, rgb(228 35 37 / 0.2), transparent 62%),
+    radial-gradient(800px 560px at 58% 8%, rgb(91 75 183 / 0.2), transparent 62%),
+    radial-gradient(700px 460px at 0% 0%, rgb(232 121 47 / 0.14), transparent 62%),
+    radial-gradient(800px 420px at 40% 110%, rgb(91 75 183 / 0.1), transparent 65%),
+    linear-gradient(180deg, #fff, var(--color-tint));
+}
+
+/* Full-width ribbons: fade out toward the left and right edges and the top and bottom */
+.rays-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24%, #000 76%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 24%, #000 76%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+}
+
