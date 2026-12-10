@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import FlowLines from "./FlowLines";
 
 export interface Story {
   slug: string;
@@ -71,8 +72,9 @@ export default function StoryCarousel({ stories }: { stories: Story[] }) {
     "grid size-12 place-items-center rounded-full border border-line bg-white text-ink shadow-1 transition-[box-shadow,transform,opacity] hover:-translate-y-px hover:shadow-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-y-0";
 
   return (
-    <section id="stories" className="overflow-hidden py-24" aria-labelledby="stories-heading">
-      <div className="mx-auto max-w-6xl px-6">
+    <section id="stories" className="relative overflow-hidden py-24" aria-labelledby="stories-heading">
+      <FlowLines lineCount={24} intensity={0.5} speed={0.8} className="flow-mask-quiet" />
+      <div className="relative z-10 mx-auto max-w-6xl px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h2 id="stories-heading" className="text-[clamp(30px,3.6vw,44px)]">
@@ -142,7 +144,7 @@ export default function StoryCarousel({ stories }: { stories: Story[] }) {
           if (drag.current.moved) { e.preventDefault(); drag.current.moved = false; }
         }}
         onDragStart={(e) => e.preventDefault()}
-        className="flex list-none snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain px-[max(24px,calc((100vw-72rem)/2+24px))] pb-8 pt-2 [scroll-padding-inline:max(24px,calc((100vw-72rem)/2+24px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative z-10 flex list-none snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain px-[max(24px,calc((100vw-72rem)/2+24px))] pb-8 pt-2 [scroll-padding-inline:max(24px,calc((100vw-72rem)/2+24px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {shown.map((s) => {
           const online = isOnline(s);
@@ -218,7 +220,7 @@ export default function StoryCarousel({ stories }: { stories: Story[] }) {
 
       <div
         aria-hidden="true"
-        className="relative mx-auto h-1 w-[calc(100%-48px)] max-w-6xl overflow-hidden rounded bg-line"
+        className="relative z-10 mx-auto h-1 w-[calc(100%-48px)] max-w-6xl overflow-hidden rounded bg-line"
       >
         <i
           className="absolute inset-y-0 rounded bg-ink"

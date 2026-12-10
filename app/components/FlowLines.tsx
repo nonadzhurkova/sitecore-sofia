@@ -82,64 +82,41 @@ export default function FlowLines({
       if (!ctx || !W || !H) return;
       ctx.clearRect(0, 0, W, H);
       const n = W < 640 ? Math.min(lineCount, 20) : lineCount;
-      const flip = origin === "left";
-      const X = (x: number) => (flip ? W - x : x);
-      const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-      ctx.lineWidth = 1;
-
-      // One ribbon: every line follows the same centre curve and is offset sideways by
-      // its place in the ribbon times a width that swings with a twist phase. The
-      // edges stay together (lines share the same ends) and the ribbon turns over,
-      // narrowing to a thin band where it is edge-on. Width never reaches zero, so
-      // there is no hard pinch.
-      const P: [number, number][] = [
-        [W * 1.03, -0.06 * H],
-        [W * 0.96, 0.5 * H],
-        [W * 0.55, 0.92 * H],
-        [W * 0.04, 1.06 * H],
-      ];
-      const bez = (s: number) => {
-        const u = 1 - s;
-        const b0 = u * u * u, b1 = 3 * u * u * s, b2 = 3 * u * s * s, b3 = s * s * s;
-        return [
-          b0 * P[0][0] + b1 * P[1][0] + b2 * P[2][0] + b3 * P[3][0],
-          b0 * P[0][1] + b1 * P[1][1] + b2 * P[2][1] + b3 * P[3][1],
-        ];
-      };
-      const STEPS = 70;
-      const maxW = Math.min(W * 0.2, 300);
-      const twists = 1.6;
-      // Precompute centre points and unit normals once per frame.
-      const pts: { x: number; y: number; nx: number; ny: number; w: number }[] = [];
-      for (let j = 0; j <= STEPS; j++) {
-        const s = j / STEPS;
-        const [x, y] = bez(s);
-        const [x2, y2] = bez(Math.min(1, s + 0.005));
-        const [x1, y1] = bez(Math.max(0, s - 0.005));
-        const dx = x2 - x1, dy = y2 - y1;
-        const len = Math.hypot(dx, dy) || 1;
-        const env = Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + s * 0.88)), 0.6);
-        const swing = 0.1 + 0.9 * Math.abs(Math.cos(Math.PI * twists * s * 2 - t));
-        pts.push({ x, y, nx: -dy / len, ny: dx / len, w: maxW * (0.08 + 0.92 * env) * swing });
-      }
+      const dir = origin === "right" ? -1 : 1;
+      const x0 = origin === "right" ? W + 30 : -30;
+      const cy = H * (W < 640 ? 0.42 : 0.5);
+      const steps = 36;
+      ctx.lineWidth = dpr > 1 ? 1.6 : 1.1;
       for (let i = 0; i < n; i++) {
-        const k = i / (n - 1 || 1) - 0.5;
-        const sd = seeds[i % seeds.length];
-        const first = pts[0];
-        const last = pts[STEPS];
-        const grad = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
+        const k = i / (n - 1 || 1);
+        const s = seeds[i % seeds.length];
+        const len = W * (0.7 + 0.5 * s.a);
+        const spread = H * (0.7 + 0.4 * s.b);
+        const ph = k * Math.PI * 1.6 + t * 0.9;
+        const tw = Math.cos(ph * 0.7 + t * 0.5); // twisting ribbon
+        const grad = ctx.createLinearGradient(x0, 0, x0 + dir * len, 0);
         grad.addColorStop(0, palette[0]);
-        grad.addColorStop(0.5, palette[1]);
+        grad.addColorStop(0.45, palette[1]);
         grad.addColorStop(1, palette[2]);
         ctx.strokeStyle = grad;
-        ctx.globalAlpha = Math.min(1, intensity * (0.55 + 0.4 * sd.b));
+        ctx.globalAlpha = Math.min(
+          1,
+          intensity * (0.35 + 0.55 * (1 - Math.abs(k - 0.5) * 1.2) * (0.6 + 0.4 * s.c)),
+        );
         ctx.beginPath();
-        for (let j = 0; j <= STEPS; j++) {
-          const q = pts[j];
-          const x = X(q.x + q.nx * q.w * k);
-          const y = q.y + q.ny * q.w * k;
-          if (j === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        for (let j = 0; j <= steps; j++) {
+          const u = j / steps;
+          const e = u * u;
+          const x = x0 + dir * u * len;
+          const y =
+            cy -
+            u * H * 0.42 + // fan upward
+            (k - 0.5) * H * 0.2 * (1 - u) +
+            (k - 0.5) * spread * e * 1.6 * (0.55 + 0.45 * tw) + // spread apart toward the tail
+            Math.sin(u * 3.2 + ph) * H * 0.07 * u + // sway
+            Math.sin(u * 7 + t * 0.6 + s.b * 6) * 3 * u;
+          if (j) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
         }
         ctx.stroke();
       }

@@ -89,11 +89,11 @@ body {
 
 /* Fade the flow lines out toward the left and bottom so text stays readable */
 .flow-mask-hero {
-  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 40%, transparent 85%),
-    linear-gradient(to top, transparent 0, #000 30%);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 30%, transparent 78%),
+    linear-gradient(to top, transparent 0, #000 40%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to left, #000 0%, #000 40%, transparent 85%),
-    linear-gradient(to top, transparent 0, #000 30%);
+  mask-image: linear-gradient(to left, #000 0%, #000 30%, transparent 78%),
+    linear-gradient(to top, transparent 0, #000 40%);
   mask-composite: intersect;
 }
 
