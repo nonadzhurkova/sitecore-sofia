@@ -11,3 +11,14 @@ export const COMMUNITY_STATS = {
   cities: "2",
   since: "June 2025",
 } as const;
+
+/**
+ * Shown in the upcoming-event empty state while no dated event exists.
+ * Set to `null` to fall back to a generic "announced soon" message.
+ * `year`/`month` (1-12) drive the decorative calendar.
+ */
+export const NEXT_EVENT_PLAN: { label: string; year: number; month: number } | null = {
+  label: "March 2027",
+  year: 2027,
+  month: 3,
+};
