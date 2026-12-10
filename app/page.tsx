@@ -1,4 +1,4 @@
-import About from "./components/about-box";
+import About from "./components/About";
 import EventCardList from "./components/EventCardList";
 import EventHero from "./components/event-hero";
 import Hero from "./components/Hero";
@@ -18,9 +18,8 @@ export default function Home() {
   return (
     <div className="overflow-x-hidden">
       <Hero hasUpcoming={getUpcomingEvent() !== null} />
-      <About />
-
       <StatsStrip />
+      <About />
 
       <EventHero
         title="Sitecore Sofia User Group: June 2026 Edition"
