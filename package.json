@@ -13,11 +13,11 @@
     "canvas-confetti": "^1.9.3",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.21.0",
-    "next": "^16.2.9",
+    "next": "^16.5.1",
     "postcss": "^8.5.4",
-    "react": "^19.0.0",
+    "react": "^19.3.1",
     "react-cookie-consent": "^9.0.0",
-    "react-dom": "^19.0.0",
+    "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1"
   },
@@ -26,8 +26,8 @@
     "@tailwindcss/typography": "^0.5.20",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.1.9",
     "typescript": "^5"
   }
