@@ -83,38 +83,51 @@ export default function FlowLines({
       ctx.clearRect(0, 0, W, H);
       const n = W < 640 ? Math.min(lineCount, 20) : lineCount;
       const dir = origin === "right" ? -1 : 1;
-      const x0 = origin === "right" ? W + 30 : -30;
-      const cy = H * (W < 640 ? 0.42 : 0.5);
-      const steps = 36;
-      ctx.lineWidth = dpr > 1 ? 1.6 : 1.1;
+      const x0 = origin === "right" ? W + 40 : -40;
+      const steps = 40;
+      const len = W * 0.95;
+      const cy0 = H * (W < 640 ? 0.5 : 0.55);
+
+      // Centre path of the ribbon and its unit normals.
+      const px: number[] = [];
+      const py: number[] = [];
+      for (let j = 0; j <= steps; j++) {
+        const u = j / steps;
+        px.push(x0 + dir * u * len);
+        py.push(cy0 - H * 0.4 * Math.pow(u, 1.15) + Math.sin(u * 2.4 + t * 0.5) * H * 0.05);
+      }
+      const nx: number[] = [];
+      const ny: number[] = [];
+      const wd: number[] = [];
+      const wmax = H * 0.6;
+      for (let j = 0; j <= steps; j++) {
+        const a = Math.max(0, j - 1);
+        const b = Math.min(steps, j + 1);
+        const dx = px[b] - px[a];
+        const dy = py[b] - py[a];
+        const m = Math.hypot(dx, dy) || 1;
+        nx.push(-dy / m);
+        ny.push(dx / m);
+        // Ribbon width oscillates through zero: that is the twist, lines pinch and cross.
+        wd.push(wmax * Math.cos((j / steps) * 5.6 + t * 0.6 + 0.5));
+      }
+
+      ctx.lineWidth = dpr > 1 ? 1.3 : 1;
       for (let i = 0; i < n; i++) {
         const k = i / (n - 1 || 1);
         const s = seeds[i];
-        const len = W * (0.7 + 0.5 * s.a);
-        const spread = H * (0.7 + 0.4 * s.b);
-        const ph = k * Math.PI * 1.6 + t * 0.9;
-        const tw = Math.cos(ph * 0.7 + t * 0.5); // twisting ribbon
+        const off = (k - 0.5) * 2 * (0.88 + 0.12 * s.c);
+        const last = Math.floor(steps * (0.72 + 0.28 * s.a)); // staggered line ends
         const grad = ctx.createLinearGradient(x0, 0, x0 + dir * len, 0);
         grad.addColorStop(0, palette[0]);
         grad.addColorStop(0.45, palette[1]);
         grad.addColorStop(1, palette[2]);
         ctx.strokeStyle = grad;
-        ctx.globalAlpha = Math.min(
-          1,
-          intensity * (0.35 + 0.55 * (1 - Math.abs(k - 0.5) * 1.2) * (0.6 + 0.4 * s.c)),
-        );
+        ctx.globalAlpha = Math.min(1, intensity * (0.3 + 0.35 * (0.5 + 0.5 * s.b)));
         ctx.beginPath();
-        for (let j = 0; j <= steps; j++) {
-          const u = j / steps;
-          const e = u * u;
-          const x = x0 + dir * u * len;
-          const y =
-            cy -
-            u * H * 0.42 + // fan upward
-            (k - 0.5) * H * 0.2 * (1 - u) +
-            (k - 0.5) * spread * e * 1.6 * (0.55 + 0.45 * tw) + // spread toward the tail
-            Math.sin(u * 3.2 + ph) * H * 0.07 * u + // sway
-            Math.sin(u * 7 + t * 0.6 + s.b * 6) * 3 * u;
+        for (let j = 0; j <= last; j++) {
+          const x = px[j] + nx[j] * wd[j] * off;
+          const y = py[j] + ny[j] * wd[j] * off;
           if (j) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }

@@ -10,7 +10,7 @@ const btn =
 export default function Hero({ hasUpcoming }: { hasUpcoming: boolean }) {
   return (
     <section className="hero-wash relative overflow-hidden">
-      <FlowLines lineCount={28} intensity={0.55} speed={0.8} className="flow-mask-hero" />
+      <FlowLines lineCount={32} intensity={0.8} speed={0.8} className="flow-mask-hero" />
       <div className="relative z-10 mx-auto grid max-w-[1120px] items-center gap-12 px-6 pb-20 pt-12 md:grid-cols-[1.3fr_0.8fr] md:pb-24 md:pt-20">
         <div>
           <h1 className="text-balance text-[clamp(40px,9vw,52px)] md:text-[clamp(44px,4.4vw,58px)]">
