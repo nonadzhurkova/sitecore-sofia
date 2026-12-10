@@ -154,6 +154,12 @@ export default function StoryCarousel({ stories }: { stories: Story[] }) {
               key={s.slug}
               className="group relative isolate flex w-[min(600px,85vw)] flex-none snap-start flex-col overflow-hidden rounded-panel border border-line bg-white shadow-2 transition-[transform,box-shadow] duration-300 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-4 focus-within:outline-violet hover:-translate-y-1 hover:shadow-3 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
+              <Link
+                href={`/past-events/${s.slug}`}
+                aria-label={`${s.title} — read the story`}
+                draggable={false}
+                className="absolute inset-0 z-[2] rounded-panel"
+              />
               <div className={`relative flex min-h-[260px] flex-col gap-5 overflow-hidden p-6 text-white sm:p-8 ${accent}`}>
                 <span
                   aria-hidden="true"
@@ -166,10 +172,7 @@ export default function StoryCarousel({ stories }: { stories: Story[] }) {
                   <time className="font-mono text-[13px] opacity-90">{s.date}</time>
                 </div>
                 <h3 className="relative line-clamp-3 text-[clamp(24px,2.6vw,30px)] font-medium leading-tight tracking-[-0.03em] text-white">
-                  <Link href={`/past-events/${s.slug}`} className="after:absolute after:-inset-[400px] after:z-[2] after:content-['']">
-                    {s.title}
-                    <span className="sr-only"> — read the story</span>
-                  </Link>
+                  {s.title}
                 </h3>
                 <dl className="relative mt-auto flex flex-wrap gap-7">
                   <div>
@@ -204,7 +207,7 @@ export default function StoryCarousel({ stories }: { stories: Story[] }) {
               </div>
               <span
                 aria-hidden="true"
-                className="absolute bottom-6 right-6 z-[1] inline-flex items-center gap-2 rounded-full bg-white px-[18px] py-3 text-sm font-semibold leading-none text-ink shadow-2"
+                className="pointer-events-none absolute bottom-6 right-6 z-[1] inline-flex items-center gap-2 rounded-full bg-white px-[18px] py-3 text-sm font-semibold leading-none text-ink shadow-2"
               >
                 Read the story
                 <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
