@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { members } from "../data/community";
-import { getPastEvents } from "../utils/events";
+import PhotoStack, { type StackPhoto } from "./PhotoStack";
 
 // Community members shown in the Networking tile. Add `headshot` when a photo is available.
 const PEOPLE: { name: string; initials: string; headshot?: string }[] = [
@@ -9,15 +9,35 @@ const PEOPLE: { name: string; initials: string; headshot?: string }[] = [
   { name: "Nikola Rangelov", initials: "NR" },
 ];
 
+const STACK: StackPhoto[] = [
+  {
+    src: "/events/may-2026/gallery/PXL_20260527_090611691.jpg",
+    alt: "Attendees listening to a talk at our May 2026 Lunch & Learn",
+    caption: "Lunch & Learn · May 2026",
+  },
+  {
+    src: "/events/may-2026/gallery/1781527309486.jpeg",
+    alt: "A speaker presenting at our May 2026 Lunch & Learn",
+    caption: "Lunch & Learn · May 2026",
+  },
+  {
+    src: "/events/june-2025-meetup/gallery/Image (3).jpg",
+    alt: "Attendees networking at Campus X in Sofia",
+    caption: "Fall 2025 edition · Campus X, Sofia",
+  },
+  {
+    src: "/events/november-2026-team-lunch/gallery/team-lunch-1.jpg",
+    alt: "The Sitecore team around a long table at lunch",
+    caption: "Team lunch · November 2026",
+  },
+];
+
 const tile =
   "group relative flex flex-col gap-4 overflow-hidden rounded-panel border border-line bg-white p-7 shadow-1 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 const label = "font-mono text-xs font-medium uppercase tracking-wider text-muted";
 const body = "text-[15px] leading-relaxed text-slate";
 
 export default function About() {
-  const latest = getPastEvents()[0]?.[1];
-  const online = latest?.location.toLowerCase() === "online";
-
   return (
     <section id="about" className="scroll-mt-20 py-24">
       <div className="mx-auto max-w-6xl px-6">
@@ -61,45 +81,15 @@ export default function About() {
             </div>
           </article>
 
-          {/* Expert talks */}
-          <article className={`${tile} lg:col-span-5`}>
-            <span className={label}>Expert talks</span>
-            {latest && (
-              <div className="rounded-card border border-line bg-tint p-4 transition-transform duration-300 group-hover:-translate-y-0.5">
-                <div className="mb-2.5 flex items-center gap-2.5 font-mono text-xs text-muted">
-                  <span
-                    className={`rounded-full px-2 py-0.5 font-medium ${
-                      online ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"
-                    }`}
-                  >
-                    {online ? "Online" : "In-Person"}
-                  </span>
-                  <span>{latest.date}</span>
-                </div>
-                <strong className="block text-[17px] font-medium leading-snug tracking-tight text-ink">
-                  {latest.title}
-                </strong>
-              </div>
-            )}
-            <p className={body}>Deep dives from practitioners in the field.</p>
-          </article>
-
-          {/* Workshops */}
-          <article className={`${tile} lg:col-span-5`}>
-            <span className={label}>Hands-on workshops</span>
-            <pre
-              aria-hidden="true"
-              className="m-0 overflow-hidden whitespace-pre rounded-card bg-ink px-[18px] py-4 font-mono text-[13px] leading-[1.8] text-[#dbe4f0] transition-transform duration-300 group-hover:-translate-y-0.5"
-            >
-              <span className="text-[#7f93ad]"># June 2025 · live coding demo</span>
-              {"\n"}
-              <span className="text-[#ff8a8c]">$</span> npx create-next-app{"\n"}
-              <span className="text-[#ff8a8c]">$</span> vercel deploy{"\n"}
-              <span className="text-[#5fd4b3]">✓</span> live in minutes
-            </pre>
+          {/* Talks and workshops: stacked event photos */}
+          <article className={`${tile} lg:col-span-5 lg:row-span-2`}>
+            <span className={label}>Expert talks &amp; hands-on workshops</span>
+            <div className="px-3 pb-1 pt-3">
+              <PhotoStack photos={STACK} />
+            </div>
             <p className={body}>
-              Build and experiment together. At our first meetup we built this site live with Next.js
-              and Vercel.
+              Deep dives from practitioners in the field, and sessions where we build together. At our
+              first meetup we built this site live with Next.js and Vercel.
             </p>
           </article>
 
