@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import Header from "./components/header";
+import Header from "./components/Header";
+import { getUpcomingEvent } from "./utils/events";
 import Footer from "./components/footer";
 import { Analytics } from "@vercel/analytics/next"
 
@@ -10,12 +11,12 @@ const GTM_ID = "GTM-T5QVDQB8";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin", "cyrillic"],
 });
 
 export const metadata: Metadata = {
@@ -68,7 +69,7 @@ export default function RootLayout({
         })(window,document,'script','dataLayer','${GTM_ID}');`}
       </Script>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${jetbrainsMono.variable} antialiased min-h-screen flex flex-col`}
       >
         <noscript>
           <iframe
@@ -78,8 +79,8 @@ export default function RootLayout({
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
-        <Header />
-        <main className="flex-grow">
+        <Header hasUpcoming={getUpcomingEvent() !== null} />
+        <main id="main" className="flex-grow">
           {children}
         </main>
         <Footer />

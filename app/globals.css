@@ -1,22 +1,64 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design tokens (approved in design-preview). Components use these, not raw hex. */
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, Consolas, monospace;
+
+  --color-brand: #e42325; /* Sitecore Sofia red, from the logo */
+  --color-brand-dark: #b81a1c;
+  --color-brand-tint: #fdecec;
+  --color-ink: #0a2540; /* headings */
+  --color-slate: #425466; /* body text */
+  --color-muted: #5b667a; /* secondary text; AA on white and on tint */
+  --color-line: #e3e8ee; /* hairlines */
+  --color-tint: #f6f9fc; /* alternating section background */
+  --color-navy: #0a2540;
+  --color-orange: #b4440e;
+  --color-violet: #5b4bb7;
+  --color-teal: #0b6b66;
+
+  --radius-ctl: 8px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+
+  --shadow-1: 0 1px 2px rgb(10 37 64 / 0.06), 0 2px 6px rgb(10 37 64 / 0.04);
+  --shadow-2: 0 13px 27px -5px rgb(50 50 93 / 0.15), 0 8px 16px -8px rgb(0 0 0 / 0.12);
+  --shadow-3: 0 30px 60px -12px rgb(50 50 93 / 0.22), 0 18px 36px -18px rgb(0 0 0 / 0.18);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: var(--color-slate);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+h1,
+h2 {
+  color: var(--color-ink);
+  font-weight: 450;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-violet);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 @keyframes kenburns {
@@ -26,8 +68,4 @@ body {
 
 .animate-kenburns {
   animation: kenburns 20s ease-in-out infinite alternate;
-}
-
-html {
-  scroll-behavior: smooth;
 }
