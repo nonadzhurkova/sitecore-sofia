@@ -16,6 +16,10 @@ export interface Event {
   description: string;
   coverImage: string;
   resources: Resource[];
+  /** Upcoming events only: short agenda bullets. */
+  agenda?: string[];
+  /** Upcoming events only: registration link; when missing, "coming soon" is shown. */
+  registrationUrl?: string;
 }
 
 export interface EventMap {

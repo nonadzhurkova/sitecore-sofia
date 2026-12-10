@@ -1,54 +1,27 @@
 import About from "./components/About";
-import EventCardList from "./components/EventCardList";
-import EventHero from "./components/event-hero";
 import Hero from "./components/Hero";
-import { getUpcomingEvent } from "./utils/events";
 import StatsStrip from "./components/StatsStrip";
-import { events } from "./data/events";
+import StoryCarousel, { type Story } from "./components/StoryCarousel";
+import UpcomingEvent from "./components/UpcomingEvent";
+import { getPastEvents, getUpcomingEvent } from "./utils/events";
 
 export default function Home() {
-  const eventCards = Object.entries(events).map(([slug, event]) => ({
-    href: `/past-events/${slug}`,
-    title: event.title,
-    date: event.date,
-    location: event.location,
-    shortDescription: event.shortDescription,
-    thumbnail: event.thumbnail,
+  const stories: Story[] = getPastEvents().map(([slug, e]) => ({
+    slug,
+    title: e.title,
+    date: e.date,
+    location: e.location,
+    thumbnail: e.thumbnail,
+    resourceCount: e.resources.length,
   }));
+
   return (
     <div className="overflow-x-hidden">
       <Hero hasUpcoming={getUpcomingEvent() !== null} />
       <StatsStrip />
       <About />
-
-      <EventHero
-        title="Sitecore Sofia User Group: June 2026 Edition"
-        subtitle="An online session on Claude Code — from core workflow to power features."
-        details={[
-          "How Claude fits into your workflow",
-          "Surfaces & models (Code, API, chat)",
-          "The core loop",
-          "CLAUDE.md — what, where, what goes inside",
-          ".claudeignore — the honest answer",
-          "Optimisations & context hygiene",
-          "Power features: slash commands, subagents, hooks, MCP, skills",
-          "Common pitfalls",
-          "API best practices",
-          "Cheat sheet",
-        ]}
-        location="Online"
-        time="June 2026"
-        registrationLink=""
-        backgroundImage="/sofia.jpg"
-        isUpcoming={true}
-      />
-
-      <EventCardList
-        title="Past Events"
-        subtitle="Browse highlights, recordings, and resources from previous meetups."
-        events={eventCards}
-        showViewAll={true}
-      />
+      <UpcomingEvent />
+      <StoryCarousel stories={stories} />
     </div>
   );
 }
