@@ -83,61 +83,48 @@ export default function FlowLines({
       ctx.clearRect(0, 0, W, H);
       const n = W < 640 ? Math.min(lineCount, 20) : lineCount;
       const flip = origin === "left";
-      const steps = 70;
+      const X = (x: number) => (flip ? W - x : x);
+      const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
-      // Axis: one long quadratic curve from the top corner, down through the middle,
-      // to the bottom edge. Control points are fractions of the canvas.
-      const ax = W * 1.02;
-      const ay = -0.15 * H;
-      const qx = W * 0.62;
-      const qy = 0.35 * H;
-      const bx = W * 0.28;
-      const by = 1.15 * H;
-      const px: number[] = [];
-      const py: number[] = [];
-      const nx: number[] = [];
-      const ny: number[] = [];
-      for (let j = 0; j <= steps; j++) {
-        const u = j / steps;
-        const m = 1 - u;
-        px.push(m * m * ax + 2 * m * u * qx + u * u * bx);
-        py.push(m * m * ay + 2 * m * u * qy + u * u * by);
-        const dx = 2 * m * (qx - ax) + 2 * u * (bx - qx);
-        const dy = 2 * m * (qy - ay) + 2 * u * (by - qy);
-        const len = Math.hypot(dx, dy) || 1;
-        nx.push(-dy / len);
-        ny.push(dx / len);
-      }
-
-      // Twisted ribbon: each line's offset from the axis is proportional to its
-      // distance from a "node". Lines converge to a single pinch there and cross over,
-      // then fan out again on the other side. The node drifts slowly.
-      const wmax = H * 1.0;
-      const node = 0.64 + 0.08 * Math.sin(t * 0.5);
+      // One bundle of long curves. The start points are spread out along the top and
+      // right edge; the end points are gathered into a narrow group at the bottom, so
+      // the bundle narrows softly (no single pinch). Each line is its own cubic curve
+      // with a slightly different bow, so lines cross only at shallow angles.
       ctx.lineWidth = 1;
       for (let i = 0; i < n; i++) {
         const k = i / (n - 1 || 1);
         const s = seeds[i];
-        const first = Math.floor(steps * 0.08 * s.c);
-        const last = Math.floor(steps * (0.85 + 0.15 * s.a)); // staggered line ends
-        const grad = ctx.createLinearGradient(flip ? 0 : W, 0, flip ? W : W * 0.2, 0);
+        const sx = lerp(W * 0.55, W * 1.05, k) + Math.sin(t * 0.4 + k * 1.5) * W * 0.02;
+        const sy = lerp(-0.1 * H, 0.45 * H, k);
+        const fx = lerp(W * 0.36, W * 0.5, k) + Math.sin(t * 0.35 + k * 2.2) * W * 0.015;
+        const fy = 1.08 * H;
+        const f = 0.88 + 0.12 * s.a; // staggered line ends
+        const ex = sx + (fx - sx) * f;
+        const ey = sy + (fy - sy) * f;
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const m = Math.hypot(dx, dy) || 1;
+        const nx = -dy / m;
+        const ny = dx / m;
+        const bow = H * 0.22 * (1 + 0.4 * Math.sin(t * 0.5 + k * 2 + s.b * 3));
+        const bow2 = bow * 0.5 * (1 + 0.6 * Math.sin(t * 0.45 + k * 3));
+
+        const grad = ctx.createLinearGradient(X(sx), sy, X(ex), ey);
         grad.addColorStop(0, palette[0]);
         grad.addColorStop(0.5, palette[1]);
         grad.addColorStop(1, palette[2]);
         ctx.strokeStyle = grad;
         ctx.globalAlpha = Math.min(1, intensity * (0.4 + 0.4 * s.b));
         ctx.beginPath();
-        for (let j = first; j <= last; j++) {
-          const u = j / steps;
-          const off =
-            (k - 0.5) * wmax * (u - node) * 2 * (1 + 0.12 * Math.sin(u * 4 + t * 0.7)) +
-            Math.sin(u * 5 + t * 0.8 + k * 1.4) * H * 0.015;
-          const x = px[j] + nx[j] * off;
-          const y = py[j] + ny[j] * off;
-          const X = flip ? W - x : x;
-          if (j === first) ctx.moveTo(X, y);
-          else ctx.lineTo(X, y);
-        }
+        ctx.moveTo(X(sx), sy);
+        ctx.bezierCurveTo(
+          X(sx + dx * 0.3 + nx * bow),
+          sy + dy * 0.3 + ny * bow,
+          X(sx + dx * 0.7 + nx * bow2),
+          sy + dy * 0.7 + ny * bow2,
+          X(ex),
+          ey,
+        );
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
