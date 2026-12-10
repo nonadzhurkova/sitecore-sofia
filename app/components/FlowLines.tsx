@@ -84,41 +84,18 @@ export default function FlowLines({
       const n = W < 640 ? Math.min(lineCount, 20) : lineCount;
       const dir = origin === "right" ? -1 : 1;
       const x0 = origin === "right" ? W + 40 : -40;
-      const steps = 40;
-      const len = W * 0.95;
+      const steps = 90;
+      const len = W * 1.05;
       const cy0 = H * (W < 640 ? 0.5 : 0.55);
 
-      // Centre axis of the helix and its unit normals.
-      const px: number[] = [];
-      const py: number[] = [];
-      for (let j = 0; j <= steps; j++) {
-        const u = j / steps;
-        px.push(x0 + dir * u * len);
-        py.push(cy0 - H * 0.4 * Math.pow(u, 1.15) + Math.sin(u * 2.4 + t * 0.5) * H * 0.05);
-      }
-      const nx: number[] = [];
-      const ny: number[] = [];
-      for (let j = 0; j <= steps; j++) {
-        const a = Math.max(0, j - 1);
-        const b = Math.min(steps, j + 1);
-        const dx = px[b] - px[a];
-        const dy = py[b] - py[a];
-        const m = Math.hypot(dx, dy) || 1;
-        nx.push(-dy / m);
-        ny.push(dx / m);
-      }
-
-      // Helix: every line winds around the shared axis with its own phase, so lines
-      // cross each other and form a braided lattice (a spiral seen from the side).
-      const radius = H * 0.3;
-      const turns = 1.4; // full revolutions along the axis
+      // All lines follow one sine path whose amplitude and phase change along x.
+      // Their small offsets are near zero at the origin edge (lines bunch and twist
+      // into a ribbon) and grow toward the far side (lines spread out).
       ctx.lineWidth = dpr > 1 ? 1.3 : 1;
       for (let i = 0; i < n; i++) {
         const k = i / (n - 1 || 1);
         const s = seeds[i];
-        const phase = k * Math.PI * 2;
-        const r = radius * (0.85 + 0.15 * s.c);
-        const last = Math.floor(steps * (0.8 + 0.2 * s.a)); // staggered line ends
+        const last = Math.floor(steps * (0.85 + 0.15 * s.a)); // staggered line ends
         const grad = ctx.createLinearGradient(x0, 0, x0 + dir * len, 0);
         grad.addColorStop(0, palette[0]);
         grad.addColorStop(0.45, palette[1]);
@@ -127,10 +104,17 @@ export default function FlowLines({
         ctx.globalAlpha = Math.min(1, intensity * (0.3 + 0.35 * (0.5 + 0.5 * s.b)));
         ctx.beginPath();
         for (let j = 0; j <= last; j++) {
-          const u = j / steps;
-          const off = r * Math.sin(u * turns * Math.PI * 2 + t * 0.6 + phase);
-          const x = px[j] + nx[j] * off;
-          const y = py[j] + ny[j] * off;
+          const u = j / steps; // 0 at the origin edge, 1 at the far side
+          const x = x0 + dir * u * len;
+          const amp = H * (0.1 + 0.16 * u);
+          const phase = u * 5.5 + t + 0.6 * Math.sin(u * 2.3 - t * 0.4);
+          const gap = H * (0.03 + 0.9 * Math.pow(u, 1.1));
+          const twist = 0.6 + 0.4 * Math.cos(phase * 0.5);
+          const y =
+            cy0 -
+            H * 0.12 * u +
+            amp * Math.sin(phase + k * u * 1.2) +
+            (k - 0.5) * gap * twist;
           if (j) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
