@@ -1,5 +1,13 @@
 import Image from "next/image";
+import { members } from "../data/community";
 import { getPastEvents } from "../utils/events";
+
+// Community members shown in the Networking tile. Add `headshot` when a photo is available.
+const PEOPLE: { name: string; initials: string; headshot?: string }[] = [
+  ...members.map(({ name, initials, headshot }) => ({ name, initials, headshot })),
+  { name: "Doychin Dochev", initials: "DD" },
+  { name: "Nikola Rangelov", initials: "NR" },
+];
 
 const tile =
   "group relative flex flex-col gap-4 overflow-hidden rounded-panel border border-line bg-white p-7 shadow-1 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
@@ -96,21 +104,39 @@ export default function About() {
           </article>
 
           {/* Networking */}
-          <article className={`${tile} lg:col-span-4`}>
+          <article className={`${tile} lg:col-span-5`}>
             <span className={label}>Networking</span>
-            <div
-              aria-hidden="true"
-              className="flex h-16 items-center pl-3 transition-transform duration-300 group-hover:-translate-y-0.5"
+            <ul
+              aria-label="Community members"
+              className="flex list-none items-center pl-3.5 transition-transform duration-300 group-hover:-translate-y-0.5"
             >
-              {["bg-navy", "bg-violet", "bg-teal", "bg-orange", "bg-brand"].map((c) => (
-                <i key={c} className={`-ml-3.5 size-[52px] rounded-full border-[3px] border-white shadow-1 ${c}`} />
+              {PEOPLE.map((p) => (
+                <li key={p.name} className="-ml-3.5">
+                  {p.headshot ? (
+                    <Image
+                      src={p.headshot}
+                      alt={p.name}
+                      width={56}
+                      height={56}
+                      className="size-14 rounded-full border-[3px] border-white object-cover shadow-1"
+                    />
+                  ) : (
+                    <span
+                      role="img"
+                      aria-label={p.name}
+                      className="grid size-14 place-items-center rounded-full border-[3px] border-white bg-tint font-mono text-sm font-medium text-ink shadow-1"
+                    >
+                      {p.initials}
+                    </span>
+                  )}
+                </li>
               ))}
-            </div>
+            </ul>
             <p className={body}>Connect with peers over food and drinks.</p>
           </article>
 
           {/* Who it's for */}
-          <article className={`${tile} md:col-span-2 lg:col-span-5`}>
+          <article className={`${tile} md:col-span-2 lg:col-span-7`}>
             <span className={label}>Who it&apos;s for</span>
             <ul className="flex list-none flex-wrap gap-2 p-0 transition-transform duration-300 group-hover:-translate-y-0.5">
               {["Developers", "Marketers", "Content authors", "CMS users", "Just starting out"].map((c) => (
@@ -125,14 +151,6 @@ export default function About() {
             </p>
           </article>
 
-          {/* Hosted by */}
-          <article className={`${tile} border-line bg-tint shadow-none lg:col-span-3`}>
-            <span className={label}>Hosted by</span>
-            <strong className="text-xl font-medium leading-tight tracking-tight text-ink">
-              Americaneagle.com
-            </strong>
-            <p className={body}>Fall 2025 edition, at Campus X, Sofia.</p>
-          </article>
         </div>
       </div>
     </section>
