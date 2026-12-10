@@ -87,51 +87,62 @@ export default function FlowLines({
       const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
       ctx.lineWidth = 1;
 
-      // Two families of curves, as in the reference. Each family starts at one narrow
-      // point; every line leaves at its own angle (shallow ones sweep far across,
-      // steep ones drop straight down) and all bend the same way. The two families
-      // cross each other and form the twisted lattice.
-      const family = (
-        count: number,
-        o: [number, number], // origin
-        endA: [number, number], // first end point
-        endB: [number, number], // last end point
-        bulge: number, // how far the lines lean toward their first direction
-        alpha: number,
-        phase: number,
-      ) => {
-        for (let i = 0; i < count; i++) {
-          const k = i / (count - 1 || 1);
-          const s = seeds[(i + Math.round(phase * 7)) % seeds.length];
-          const sway = Math.sin(t * 0.4 + phase + k * 1.3);
-          const ox = o[0] + (k - 0.5) * W * 0.03 + sway * W * 0.01;
-          const oy = o[1] + (k - 0.5) * H * 0.05;
-          const f = 0.9 + 0.1 * s.a; // staggered line ends
-          const ex = lerp(endA[0], endB[0], k) + Math.sin(t * 0.35 + phase + k * 2.2) * W * 0.012;
-          const ey = lerp(endA[1], endB[1], k);
-          const tx = ox + (ex - ox) * f;
-          const ty = oy + (ey - oy) * f;
-          // Control point: close to the origin's height and near the end's x, so the
-          // curve leaves flat and then bends down. More bulge for the far-ending lines.
-          const lean = bulge * (1 - k * 0.7);
-          const cx = lerp(tx, ox, lean);
-          const cy = lerp(oy, ty, 0.04 + 0.2 * k);
-          const grad = ctx.createLinearGradient(X(ox), oy, X(tx), ty);
-          grad.addColorStop(0, palette[0]);
-          grad.addColorStop(0.5, palette[1]);
-          grad.addColorStop(1, palette[2]);
-          ctx.strokeStyle = grad;
-          ctx.globalAlpha = Math.min(1, intensity * alpha * (0.7 + 0.3 * s.b));
-          ctx.beginPath();
-          ctx.moveTo(X(ox), oy);
-          ctx.quadraticCurveTo(X(cx), cy, X(tx), ty);
-          ctx.stroke();
-        }
+      // One ribbon: every line follows the same centre curve and is offset sideways by
+      // its place in the ribbon times a width that swings with a twist phase. The
+      // edges stay together (lines share the same ends) and the ribbon turns over,
+      // narrowing to a thin band where it is edge-on. Width never reaches zero, so
+      // there is no hard pinch.
+      const P: [number, number][] = [
+        [W * 1.03, -0.06 * H],
+        [W * 0.96, 0.5 * H],
+        [W * 0.55, 0.92 * H],
+        [W * 0.04, 1.06 * H],
+      ];
+      const bez = (s: number) => {
+        const u = 1 - s;
+        const b0 = u * u * u, b1 = 3 * u * u * s, b2 = 3 * u * s * s, b3 = s * s * s;
+        return [
+          b0 * P[0][0] + b1 * P[1][0] + b2 * P[2][0] + b3 * P[3][0],
+          b0 * P[0][1] + b1 * P[1][1] + b2 * P[2][1] + b3 * P[3][1],
+        ];
       };
-
-      const n1 = Math.ceil(n * 0.6);
-      family(n1, [W * 1.02, -0.08 * H], [W * 0.1, 1.05 * H], [W * 0.78, 1.05 * H], 0.55, 0.9, 0);
-      family(n - n1, [W * 1.04, 0.45 * H], [W * 0.18, 1.05 * H], [-0.02 * W, 0.7 * H], 0.4, 0.6, 2.1);
+      const STEPS = 70;
+      const maxW = Math.min(W * 0.2, 300);
+      const twists = 1.6;
+      // Precompute centre points and unit normals once per frame.
+      const pts: { x: number; y: number; nx: number; ny: number; w: number }[] = [];
+      for (let j = 0; j <= STEPS; j++) {
+        const s = j / STEPS;
+        const [x, y] = bez(s);
+        const [x2, y2] = bez(Math.min(1, s + 0.005));
+        const [x1, y1] = bez(Math.max(0, s - 0.005));
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const env = Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + s * 0.88)), 0.6);
+        const swing = 0.1 + 0.9 * Math.abs(Math.cos(Math.PI * twists * s * 2 - t));
+        pts.push({ x, y, nx: -dy / len, ny: dx / len, w: maxW * (0.08 + 0.92 * env) * swing });
+      }
+      for (let i = 0; i < n; i++) {
+        const k = i / (n - 1 || 1) - 0.5;
+        const sd = seeds[i % seeds.length];
+        const first = pts[0];
+        const last = pts[STEPS];
+        const grad = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
+        grad.addColorStop(0, palette[0]);
+        grad.addColorStop(0.5, palette[1]);
+        grad.addColorStop(1, palette[2]);
+        ctx.strokeStyle = grad;
+        ctx.globalAlpha = Math.min(1, intensity * (0.55 + 0.4 * sd.b));
+        ctx.beginPath();
+        for (let j = 0; j <= STEPS; j++) {
+          const q = pts[j];
+          const x = X(q.x + q.nx * q.w * k);
+          const y = q.y + q.ny * q.w * k;
+          if (j === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
       ctx.globalAlpha = 1;
     }
 
