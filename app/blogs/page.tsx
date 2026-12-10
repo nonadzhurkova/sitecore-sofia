@@ -4,6 +4,7 @@ import PageHeader from "@/app/components/PageHeader";
 import { getAllBlogPosts } from "@/app/utils/blogs";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/blogs" },
   title: "Blog",
   description: "Write-ups, deep dives, and lessons learned from the Sitecore Sofia community.",
 };
@@ -19,7 +20,7 @@ export default function BlogsPage() {
         description="Write-ups, deep dives, and lessons learned from the community."
       />
       <section className="py-12">
-        <div className="mx-auto max-w-6xl px-6">
+        <div className="mx-auto max-w-[1280px] px-6">
           <BlogCardList
             posts={posts.map((post) => ({
               slug: post.slug,

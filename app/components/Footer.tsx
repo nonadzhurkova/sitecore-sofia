@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Logo from "./Logo";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { LINKEDIN_GROUP_URL } from "../data/site-config";
@@ -31,76 +31,56 @@ const site = [
 const linkCls =
   "inline-flex items-center gap-1 text-[15px] text-slate transition-colors hover:text-ink";
 
-function Column({ title, children }: { title: string; children: React.ReactNode }) {
+function External({ label, href }: { label: string; href: string }) {
   return (
-    <nav aria-label={title}>
-      <h2 className="mb-4 font-mono text-xs font-medium uppercase tracking-wider text-muted">
-        {title}
-      </h2>
-      <ul className="space-y-3">{children}</ul>
-    </nav>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={linkCls}>
+      {label}
+      <ArrowUpRight size={14} aria-hidden="true" className="text-muted" />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
   );
 }
 
 export default function Footer() {
   return (
-    <footer className="mt-24 w-full border-t border-line bg-tint">
-      <div className="mx-auto w-full max-w-6xl px-6 py-14">
-        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div>
-            <Link href="/" className="inline-block" aria-label="Sitecore Sofia User Group, home">
-              <Image
-                src="/logo-sitecore-sofia.png"
-                alt="Sitecore Sofia User Group"
-                width={109}
-                height={34}
-              />
-            </Link>
-            <p className="mt-4 max-w-xs text-[15px] text-slate">
-              Sofia&apos;s Sitecore community — real people, real code, real talk.
-            </p>
+    <footer className="relative mt-16 w-full bg-tint">
+      <div
+        aria-hidden="true"
+        className="h-px bg-[linear-gradient(90deg,transparent,var(--color-brand),var(--color-flow-orange),var(--color-flow-violet),transparent)] opacity-60"
+      />
+      <div className="mx-auto w-full max-w-[1280px] px-6 py-10">
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Logo />
+            <p className="text-[15px] text-slate">Real people, real code, real talk.</p>
           </div>
-
-          <Column title="Site">
-            {site.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className={linkCls}>
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </Column>
-
-          <Column title="Connect">
-            {connect.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} target="_blank" rel="noopener noreferrer" className={linkCls}>
-                  {l.label}
-                  <ArrowUpRight size={14} aria-hidden="true" className="text-muted" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </Column>
-
-          <Column title="Sitecore">
-            {resources.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} target="_blank" rel="noopener noreferrer" className={linkCls}>
-                  {l.label}
-                  <ArrowUpRight size={14} aria-hidden="true" className="text-muted" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </Column>
+          <nav aria-label="Site">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {site.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={linkCls}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-          <p className="text-sm text-muted">
-            © {new Date().getFullYear()} Sitecore Sofia User Group. All rights reserved.
-          </p>
-          <BackToTop />
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-line pt-6">
+          <nav aria-label="Connect and Sitecore resources">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {[...connect, ...resources].map((l) => (
+                <li key={l.href}>
+                  <External {...l} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="flex items-center gap-6">
+            <p className="text-sm text-muted">© {new Date().getFullYear()} Sitecore Sofia User Group</p>
+            <BackToTop />
+          </div>
         </div>
       </div>
     </footer>

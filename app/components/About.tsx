@@ -23,54 +23,41 @@ const PHOTOS = [
   },
 ];
 
-const PILLARS = [
-  { label: "Expert talks", text: "Deep dives from practitioners in the field." },
-  { label: "Hands-on workshops", text: "Build and experiment together. At our first meetup we built this site live." },
-  { label: "Good company", text: "Connect with peers over food and drinks." },
-  { label: "Online & in person", text: "Events in Sofia and streamed globally." },
-];
-
 export default function About() {
   return (
-    <section id="about" className="scroll-mt-20 py-24">
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="max-w-3xl">
-          <h2 className="text-[clamp(32px,4vw,48px)] text-balance">
+    <section id="about" className="hero-wash relative scroll-mt-20 overflow-hidden py-28">
+      <div className="relative mx-auto max-w-[1280px] px-6">
+        <div className="max-w-[75%] max-lg:max-w-full">
+          <h2 className="text-balance text-[clamp(36px,5vw,64px)] leading-[1.05]">
             A place for Sitecore people in Sofia to learn from each other.
           </h2>
-          <p className="mt-5 max-w-xl text-lg text-slate">
+          <p className="mt-6 text-lg text-slate lg:text-xl">
             A community-driven meetup for anyone interested in Sitecore: developers, marketers, content
             authors, CMS users, and anyone just starting out.
           </p>
         </div>
 
-        <div className="mt-12 grid auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[230px] md:grid-cols-4 md:gap-4">
+        <div className="mt-14 grid auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[280px] md:grid-cols-4 md:gap-5">
           {PHOTOS.map((p) => (
             <figure
               key={p.src}
-              className={`group relative m-0 overflow-hidden rounded-card bg-line shadow-1 ${p.cls}`}
+              className={`group relative m-0 overflow-hidden rounded-panel bg-line shadow-2 ${p.cls}`}
             >
               <Image
                 src={p.src}
                 alt={p.alt}
                 fill
-                sizes="(min-width: 1024px) 560px, 50vw"
+                sizes="(min-width: 1024px) 640px, 50vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
               />
             </figure>
           ))}
         </div>
 
-        <dl className="mt-12 grid gap-x-8 gap-y-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
-          {PILLARS.map((p) => (
-            <div key={p.label}>
-              <dt className="font-mono text-xs font-medium uppercase tracking-wider text-muted">
-                {p.label}
-              </dt>
-              <dd className="mt-2.5 text-[15px] leading-relaxed text-slate">{p.text}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className="mt-6 max-w-2xl text-[15px] text-slate">
+          Expert talks, hands-on workshops, and good company, in Sofia and online. At our first meetup we
+          built this site live.
+        </p>
       </div>
     </section>
   );

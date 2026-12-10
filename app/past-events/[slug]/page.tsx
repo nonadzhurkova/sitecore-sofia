@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { ArrowLeft, CalendarDays, Code2, ExternalLink, FileText, MapPin, PlayCircle } from 'lucide-react';
 import { events } from '@/app/data/events';
 import { getEventGalleryImages } from '@/app/utils/gallery';
+import JsonLd from '@/app/components/JsonLd';
+import { SITE_NAME, SITE_URL } from '@/app/data/site-config';
 
 interface Props {
   params: Promise<{
@@ -27,16 +29,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: event.title,
     description: event.shortDescription,
+    alternates: { canonical: `/past-events/${slug}` },
     openGraph: {
       title: event.title,
       description: event.shortDescription,
-      url: `https://sitecore-sofia.vercel.app/past-events/${slug}`,
-      siteName: 'Sitecore Sofia User Group',
+      url: `${SITE_URL}/past-events/${slug}`,
+      siteName: SITE_NAME,
       images: [
         {
           url: event.coverImage,
-          width: 1200,
-          height: 630,
           alt: event.title
         }
       ],
@@ -104,9 +105,45 @@ export default async function EventPage({ params }: Props) {
 
   const galleryImages = getEventGalleryImages(slug, event.title);
   const online = event.location.toLowerCase() === 'online';
+  const pageUrl = `${SITE_URL}/past-events/${slug}`;
+  const eventLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Event',
+        '@id': `${pageUrl}#event`,
+        name: event.title,
+        description: event.shortDescription,
+        startDate: new Date(event.date).toISOString().slice(0, 10),
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: online
+          ? 'https://schema.org/OnlineEventAttendanceMode'
+          : 'https://schema.org/OfflineEventAttendanceMode',
+        location: online
+          ? { '@type': 'VirtualLocation', url: pageUrl }
+          : {
+              '@type': 'Place',
+              name: event.location,
+              address: { '@type': 'PostalAddress', addressLocality: event.location, addressCountry: 'BG' },
+            },
+        image: [`${SITE_URL}${event.coverImage}`],
+        url: pageUrl,
+        organizer: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Past Events', item: `${SITE_URL}/past-events` },
+          { '@type': 'ListItem', position: 3, name: event.title, item: pageUrl },
+        ],
+      },
+    ],
+  };
 
   return (
     <>
+      <JsonLd data={eventLd} />
       <PageHeader
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Past Events', href: '/past-events' }, { label: 'Recap' }]}
         title={event.title}
@@ -131,7 +168,7 @@ export default async function EventPage({ params }: Props) {
       </PageHeader>
 
       <section className="py-14">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_340px] lg:gap-16">
+        <div className="mx-auto grid max-w-[1280px] gap-12 px-6 lg:grid-cols-[1fr_340px] lg:gap-16">
           <div>
             <Description text={event.description} />
             <Link
@@ -183,7 +220,7 @@ export default async function EventPage({ params }: Props) {
 
       {galleryImages.length > 0 && (
         <section className="pb-24">
-          <div className="mx-auto max-w-6xl px-6">
+          <div className="mx-auto max-w-[1280px] px-6">
             <h2 className="mb-6 text-[clamp(26px,3vw,34px)]">Event gallery</h2>
             <ImageGallery images={galleryImages} />
           </div>

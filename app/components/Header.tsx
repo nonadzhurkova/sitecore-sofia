@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import Logo from "./Logo";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { LINKEDIN_GROUP_URL } from "../data/site-config";
@@ -17,21 +17,6 @@ const navLinks = [
 
 const btnPrimary =
   "inline-flex items-center justify-center gap-2 rounded-full bg-brand font-semibold text-white transition-colors hover:bg-brand-dark";
-
-function Logo() {
-  return (
-    <Link href="/" aria-label="Sitecore Sofia User Group home" className="flex items-center">
-      <Image
-        src="/logo-sitecore-sofia.png"
-        alt="Sitecore Sofia User Group"
-        width={109}
-        height={34}
-        priority
-        className="h-[34px] w-auto"
-      />
-    </Link>
-  );
-}
 
 export default function Header({ hasUpcoming }: { hasUpcoming: boolean }) {
   const [scrolled, setScrolled] = useState(false);
@@ -64,9 +49,12 @@ export default function Header({ hasUpcoming }: { hasUpcoming: boolean }) {
     burgerRef.current?.focus();
   }, []);
 
-  useEffect(() => {
+  // Close the mobile menu after navigating (state adjusted during render, not in an effect)
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setMenuOpen(false);
-  }, [pathname]);
+  }
 
   // Scroll lock, Escape to close, focus trap while the full-screen menu is open.
   useEffect(() => {
@@ -123,7 +111,7 @@ export default function Header({ hasUpcoming }: { hasUpcoming: boolean }) {
           scrolled ? "border-line bg-white/95" : "border-transparent bg-white/85"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-5 px-6">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-5 px-6">
           <Logo />
 
           <nav aria-label="Primary" className="hidden gap-2 md:flex">

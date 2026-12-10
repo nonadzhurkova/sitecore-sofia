@@ -4,8 +4,10 @@ import PageHeader from "../components/PageHeader";
 import { members, Person } from "../data/community";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/community" },
   title: "Our Community",
-  description: "The people behind Sitecore Sofia User Group.",
+  description:
+    "Meet the organisers, speakers and members behind Sitecore Sofia User Group, the Sitecore community in Sofia, Bulgaria.",
 };
 
 function PersonCard({ person }: { person: Person }) {
@@ -60,7 +62,7 @@ export default function CommunityPage() {
         description="The people behind Sitecore Sofia User Group."
       />
       <section className="py-14">
-        <ul className="mx-auto grid max-w-6xl list-none gap-6 px-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mx-auto grid max-w-[1280px] list-none gap-6 px-6 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((person) => (
             <PersonCard key={person.name} person={person} />
           ))}

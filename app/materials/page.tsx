@@ -4,9 +4,10 @@ import { Code2, ExternalLink, FileText, PlayCircle } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/materials" },
   title: "Session Materials",
   description:
-    "Slides, recordings, and resources from all our meetups.",
+    "Slides, recordings and resources from every Sitecore Sofia User Group meetup, in one place.",
 };
 
 interface Session {
@@ -115,7 +116,7 @@ export default function MaterialsPage() {
       />
 
       <section className="py-12">
-        <ul className="mx-auto max-w-6xl border-t border-line px-6">
+        <ul className="mx-auto max-w-[1280px] border-t border-line px-6">
           {eventMaterials.map((event) => (
             <li key={event.link} className="grid gap-5 border-b border-line py-9 md:grid-cols-[1fr_320px] md:gap-12">
               <div>

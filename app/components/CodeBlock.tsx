@@ -21,6 +21,8 @@ interface CodeBlockProps extends React.HTMLAttributes<HTMLPreElement> {
   node?: unknown;
 }
 
+// `node` is destructured so react-markdown's AST prop is not spread onto the DOM element.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function CodeBlock({ node, children, ...rest }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
 

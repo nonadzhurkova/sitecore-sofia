@@ -2,7 +2,7 @@ import { MetadataRoute } from "next";
 import { events } from "@/app/data/events";
 import { getAllBlogPosts } from "@/app/utils/blogs";
 
-const BASE_URL = "https://sitecore-sofia.vercel.app";
+import { SITE_URL as BASE_URL } from "@/app/data/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [

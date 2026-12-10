@@ -12,7 +12,7 @@ export default function StatsStrip() {
 
   return (
     <section aria-label="Community in numbers" className="border-y border-line bg-white">
-      <dl className="mx-auto grid max-w-6xl grid-cols-2 px-6 md:grid-cols-4">
+      <dl className="mx-auto grid max-w-[1280px] grid-cols-2 px-6 md:grid-cols-4">
         {stats.map((s, i) => {
           const inner = (
             <>

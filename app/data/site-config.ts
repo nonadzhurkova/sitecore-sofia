@@ -1,5 +1,17 @@
 /** Site-wide constants. Edit here; components read from this file. */
 
+export const SITE_URL = "https://sitecore-sofia.vercel.app";
+export const SITE_NAME = "Sitecore Sofia User Group";
+export const SITE_DESCRIPTION =
+  "Sitecore Sofia User Group is a community-driven meetup in Sofia, Bulgaria for Sitecore developers, architects, marketers and content authors: expert talks, hands-on workshops and good company, in person and online.";
+
+/** Official community profiles, used for structured data (`sameAs`). */
+export const SOCIAL_PROFILES = [
+  "https://www.linkedin.com/groups/10117145/",
+  "https://www.facebook.com/groups/555972777367779/",
+  "https://www.youtube.com/@SUGBulgaria",
+];
+
 export const LINKEDIN_GROUP_URL = "https://www.linkedin.com/groups/10117145/";
 
 /**

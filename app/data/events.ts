@@ -1,5 +1,3 @@
-import { GalleryImage, getEventGalleryImages } from "../utils/gallery";
-
 export interface Resource {
   title: string;
   url: string;

@@ -8,6 +8,9 @@ import { ArrowLeft } from "lucide-react";
 import { AuthorAvatar } from "@/app/components/BlogCard";
 import { getAllBlogPosts, getBlogPost } from "@/app/utils/blogs";
 import CodeBlock from "@/app/components/CodeBlock";
+import TwistRibbons from "@/app/components/TwistRibbons";
+import JsonLd from "@/app/components/JsonLd";
+import { SITE_NAME, SITE_URL } from "@/app/data/site-config";
 
 interface Props {
   params: Promise<{
@@ -29,16 +32,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt,
+    authors: [{ name: post.author }],
+    keywords: post.tags,
+    alternates: { canonical: `/blogs/${slug}` },
     openGraph: {
       title: post.title,
       description: post.excerpt,
-      url: `https://sitecore-sofia.vercel.app/blogs/${slug}`,
-      siteName: "Sitecore Sofia User Group",
+      url: `${SITE_URL}/blogs/${slug}`,
+      siteName: SITE_NAME,
       images: post.coverImage
-        ? [{ url: post.coverImage, width: 1200, height: 630, alt: post.title }]
+        ? [{ url: post.coverImage, alt: post.title }]
         : undefined,
       locale: "en_US",
       type: "article",
+      publishedTime: new Date(post.date).toISOString(),
+      authors: [post.author],
+      tags: post.tags,
     },
     twitter: {
       card: "summary_large_image",
@@ -61,10 +70,41 @@ export default async function BlogPostPage({ params }: Props) {
     notFound();
   }
 
+  const pageUrl = `${SITE_URL}/blogs/${slug}`;
+  const postLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `${pageUrl}#post`,
+        headline: post.title,
+        description: post.excerpt,
+        datePublished: new Date(post.date).toISOString().slice(0, 10),
+        author: { "@type": "Person", name: post.author },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        mainEntityOfPage: pageUrl,
+        keywords: post.tags.join(", "),
+        wordCount: post.content.trim().split(/\s+/).filter(Boolean).length,
+        ...(post.coverImage ? { image: [`${SITE_URL}${post.coverImage}`] } : {}),
+        inLanguage: "en",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blogs` },
+          { "@type": "ListItem", position: 3, name: post.title, item: pageUrl },
+        ],
+      },
+    ],
+  };
+
   return (
     <article>
-      <header className="phead relative overflow-hidden border-b border-line">
-        <div className="mx-auto max-w-3xl px-6 pb-12 pt-16">
+      <JsonLd data={postLd} />
+      <header className="hero-wash relative overflow-hidden border-b border-line">
+        <TwistRibbons variant="page" animate={false} className="rays-mask" />
+        <div className="relative z-10 mx-auto max-w-[1280px] px-6 pb-14 pt-16">
           <nav aria-label="Breadcrumb" className="font-mono text-[13px] font-medium text-muted">
             <ol className="flex flex-wrap gap-x-2">
               <li className="flex gap-2">
@@ -78,7 +118,7 @@ export default async function BlogPostPage({ params }: Props) {
               <li aria-current="page">Post</li>
             </ol>
           </nav>
-          <h1 className="mt-4 text-[clamp(34px,4.6vw,52px)] text-balance">{post.title}</h1>
+          <h1 className="mt-4 max-w-4xl text-[clamp(34px,4.6vw,56px)] text-balance">{post.title}</h1>
           <div className="mt-6 flex items-center gap-3">
             <AuthorAvatar name={post.author} size={40} />
             <div>
@@ -100,14 +140,14 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
       </header>
 
-      <div className="mx-auto max-w-3xl px-6 py-12">
+      <div className="mx-auto max-w-[1280px] px-6 py-12">
         {post.coverImage && (
           <div className="relative mb-10 aspect-[16/9] overflow-hidden rounded-panel shadow-2">
             <Image src={post.coverImage} alt="" fill priority sizes="768px" className="object-cover" />
           </div>
         )}
 
-        <div className="prose prose-lg max-w-none prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-ink prose-p:text-slate prose-li:text-slate prose-strong:text-ink prose-a:text-brand-dark prose-a:underline-offset-4 prose-code:text-ink prose-pre:rounded-card prose-pre:bg-ink prose-img:rounded-card">
+        <div className="prose prose-lg max-w-[960px] prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-ink prose-p:text-slate prose-li:text-slate prose-strong:text-ink prose-a:text-brand-dark prose-a:underline-offset-4 prose-code:rounded-md prose-code:bg-tint prose-code:px-1.5 prose-code:py-0.5 prose-code:font-medium prose-code:text-ink prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-card prose-pre:bg-ink prose-pre:shadow-2 prose-img:rounded-card [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:font-normal [&_pre_code]:!text-[#e6edf5]">
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ pre: CodeBlock }}>
             {post.content}
           </ReactMarkdown>

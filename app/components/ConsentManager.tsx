@@ -39,6 +39,8 @@ export default function ConsentManager() {
 
   useEffect(() => {
     const c = readChoice();
+    // The cookie only exists in the browser; reading it after mount avoids a hydration mismatch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setChoice(c);
     if (c === "granted") loadGtm();
   }, []);

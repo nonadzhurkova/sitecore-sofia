@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import FlowLines from "./FlowLines";
+import TwistRibbons from "./TwistRibbons";
 import { LINKEDIN_GROUP_URL } from "../data/site-config";
 
 const btn =
@@ -10,13 +10,13 @@ const btn =
 export default function Hero({ hasUpcoming }: { hasUpcoming: boolean }) {
   return (
     <section className="hero-wash relative overflow-hidden">
-      <FlowLines className="flow-mask-hero" />
-      <div className="relative z-10 mx-auto grid max-w-[1120px] items-center gap-12 px-6 pb-20 pt-12 md:grid-cols-[1.3fr_0.8fr] md:pb-24 md:pt-20">
+      <TwistRibbons className="rays-mask" />
+      <div className="relative z-10 mx-auto grid max-w-[1280px] items-center gap-12 px-6 pb-20 pt-12 md:min-h-[640px] md:grid-cols-[1.15fr_0.95fr] md:py-28">
         <div>
-          <h1 className="text-balance text-[clamp(40px,9vw,52px)] md:text-[clamp(44px,4.4vw,58px)]">
+          <h1 className="text-balance text-[clamp(40px,9vw,52px)] md:text-[clamp(48px,5vw,68px)]">
             Welcome to Sitecore Sofia User Group
           </h1>
-          <p className="mt-5 max-w-[520px] text-balance text-xl text-slate">
+          <p className="mt-6 max-w-[560px] text-balance text-xl md:text-[22px] text-slate">
             Sofia&apos;s Sitecore community — real people, real code, real talk.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -46,19 +46,21 @@ export default function Hero({ hasUpcoming }: { hasUpcoming: boolean }) {
           </div>
         </div>
 
-        <div className="relative aspect-[4/3.1] overflow-hidden rounded-panel bg-line shadow-3 md:rotate-[1.5deg]">
-          <Image
-            src="/sofia.jpg"
-            alt="Alexander Nevsky Cathedral in Sofia"
-            fill
-            priority
-            sizes="(min-width: 768px) 38vw, 100vw"
-            className="object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(135deg,rgb(91_75_183/0.18),transparent_45%,rgb(228_35_37/0.18))]"
-          />
+        <div className="rounded-[26px] border border-white/60 bg-[linear-gradient(135deg,rgb(255_255_255/0.7),rgb(228_35_37/0.5)_55%,rgb(255_255_255/0.5))] p-2 shadow-3 backdrop-blur-md md:rotate-[1.5deg]">
+          <div className="relative aspect-[4/3.1] overflow-hidden rounded-[18px] bg-line">
+            <Image
+              src="/events/may-2026/gallery/PXL_20260527_090419995.TS-000.MP.jpg"
+              alt="Community members smiling during a Sitecore Sofia meetup"
+              fill
+              priority
+              sizes="(min-width: 768px) 42vw, 100vw"
+              className="object-cover object-[30%_55%]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-[linear-gradient(135deg,rgb(91_75_183/0.22),transparent_45%,rgb(228_35_37/0.22))]"
+            />
+          </div>
         </div>
       </div>
     </section>

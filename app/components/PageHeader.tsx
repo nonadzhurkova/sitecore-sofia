@@ -1,5 +1,5 @@
 import Link from "next/link";
-import FlowLines from "./FlowLines";
+import TwistRibbons from "./TwistRibbons";
 
 interface Crumb {
   label: string;
@@ -19,9 +19,9 @@ export default function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="phead relative overflow-hidden border-b border-line">
-      <FlowLines lineCount={26} intensity={0.55} speed={0.8} className="flow-mask-quiet" />
-      <div className="relative z-10 mx-auto max-w-6xl px-6 pb-14 pt-16 md:pt-[72px]">
+    <section className="hero-wash relative overflow-hidden border-b border-line">
+      <TwistRibbons variant="page" animate={false} className="rays-mask" />
+      <div className="relative z-10 mx-auto max-w-[1280px] px-6 pb-16 pt-14 md:pb-20 md:pt-20">
         <nav aria-label="Breadcrumb" className="font-mono text-[13px] font-medium text-muted">
           <ol className="flex flex-wrap gap-x-2">
             {crumbs.map((c, i) => (

@@ -5,15 +5,13 @@ import { getUpcomingEvent } from "../utils/events";
 
 const btnPrimary =
   "inline-flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-[15px] font-medium text-white shadow-1 transition-colors hover:bg-brand-dark";
-const btnSecondary =
-  "inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-6 text-[15px] font-medium text-ink transition-colors hover:bg-tint";
 
 export default function UpcomingEvent() {
   const upcoming = getUpcomingEvent();
 
   return (
     <section id="upcoming" className="scroll-mt-20 bg-tint py-24">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-[1280px] px-6">
         {upcoming ? <Card event={upcoming[1]} /> : <Empty />}
       </div>
     </section>
